@@ -6,6 +6,9 @@ let animationStarted = false;
 
 function addStarterNativity(anchor) {
   const group = new THREE.Group();
+  // Keep the complete starter scene inside the image target instead of below it.
+  group.scale.setScalar(0.48);
+  group.position.set(0, 0.015, 0.16);
   anchor.group.add(group);
 
   const gold = new THREE.MeshStandardMaterial({ color: 0xd6b477, roughness: 0.72 });
@@ -77,12 +80,18 @@ export async function startNativityAR(container, statusElement) {
   const { renderer, scene, camera } = mindar;
   const anchor = mindar.addAnchor(0);
   addStarterNativity(anchor);
+  anchor.onTargetFound = () => {
+    if (statusElement) statusElement.textContent = 'Nativity image detected — the 3D scene is attached to the display.';
+  };
+  anchor.onTargetLost = () => {
+    if (statusElement) statusElement.textContent = 'Looking for the Nativity image… Keep the full picture visible and steady.';
+  };
 
   try {
     await mindar.start();
     renderer.setAnimationLoop(() => renderer.render(scene, camera));
     animationStarted = true;
-    if (statusElement) statusElement.textContent = 'Camera is live. Point it at the Nativity display image to reveal the scene.';
+    if (statusElement) statusElement.textContent = 'Camera is live. Looking for the Nativity image…';
     return true;
   } catch (error) {
     await stopNativityAR();
