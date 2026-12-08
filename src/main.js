@@ -30,7 +30,7 @@ app.innerHTML=`
 <button class="character-choice" data-character="shepherd"><img src="/nativity-play/characters/shepherd.webp" alt=""><span>Shepherd</span></button>
 <button class="character-choice" data-character="magi"><img src="/nativity-play/characters/magi.webp" alt=""><span>Three Wise Men</span></button>
 </div></div>
-<div class="character-story" id="characterStory" hidden><button class="journey-back" id="journeyBack">← All characters</button><p class="journey-kicker" id="characterRole"></p><h3 id="characterTitle"></h3><p class="character-scripture" id="characterScripture"></p><p id="characterEnglish"></p><p class="character-marathi" id="characterMarathi" lang="mr"></p><div class="character-actions"><button class="primary" id="characterListen">Hear this story</button><button class="quiet" id="characterReplay">Choose another</button></div></div>
+<div class="character-story" id="characterStory" hidden><button class="journey-back" id="journeyBack">← All characters</button><p class="journey-kicker" id="characterRole"></p><h3 id="characterTitle"></h3><p class="character-scripture" id="characterScripture"></p><video id="characterMotion" class="character-motion" playsinline muted autoplay controls hidden></video><p id="characterEnglish"></p><p class="character-marathi" id="characterMarathi" lang="mr"></p><div class="character-actions"><button class="primary" id="characterListen">Hear this story</button><button class="quiet" id="characterReplay">Choose another</button></div></div>
 </div></div><p class="ar-disclaimer">AR image tracking uses the Nativity photo as its target. Keep the printed display well lit and visible to the camera.</p></section>
 <section class="closing"><p class="eyebrow">LUKE 2:11</p><h2>“Today in the town of David<br><em>a Saviour has been born to you.”</em></h2><p>May the joy and peace of Christ be with every family of Ambroli Marathi Church.</p><span class="closing-star">✦</span></section>
 </main><footer><span>AMBROLI MARATHI CHURCH · CNI · MUMBAI</span><span>THE LIGHT HAS COME</span></footer>`;
@@ -54,13 +54,13 @@ magi:{name:'The Three Wise Men',role:'VISITORS FROM THE EAST',ref:'Matthew 2:1�
 const journey=$('#characterJourney'),picker=$('#journeyPicker'),welcome=$('#journeyWelcome'),story=$('#characterStory');
 let greetingTimer=null,selectedCharacter=null;
 function showCharacterPicker(){if(!journey)return;journey.hidden=false;welcome.hidden=false;picker.hidden=true;story.hidden=true;clearTimeout(greetingTimer);greetingTimer=setTimeout(()=>{welcome.hidden=true;picker.hidden=false;},2800);}
-function openCharacter(key){const c=characterStories[key];if(!c)return;selectedCharacter=key;welcome.hidden=true;picker.hidden=true;story.hidden=false;$('#characterRole').textContent=c.role;$('#characterTitle').textContent=c.name;$('#characterScripture').textContent=c.ref;$('#characterEnglish').textContent=c.en;$('#characterMarathi').textContent=c.mr;}
+function openCharacter(key){const c=characterStories[key];if(!c)return;selectedCharacter=key;welcome.hidden=true;picker.hidden=true;story.hidden=false;$('#characterRole').textContent=c.role;$('#characterTitle').textContent=c.name;$('#characterScripture').textContent=c.ref;$('#characterEnglish').textContent=c.en;$('#characterMarathi').textContent=c.mr;const motion=$('#characterMotion');motion.pause();motion.removeAttribute('src');motion.hidden=true;if(key==='mary'){motion.src='https://v3b.fal.media/files/b/0ab5a0fc/LW0ttQCixFKr0kqvhQe1__minimax-h3.mp4';motion.hidden=false;motion.currentTime=0;motion.play().catch(()=>{});}}
 document.querySelectorAll('.character-choice').forEach(b=>b.addEventListener('click',()=>openCharacter(b.dataset.character)));
-$('#journeyBack')?.addEventListener('click',()=>{story.hidden=true;picker.hidden=false;});
-$('#characterReplay')?.addEventListener('click',()=>{story.hidden=true;picker.hidden=false;});
+$('#journeyBack')?.addEventListener('click',()=>{const v=$('#characterMotion');v.pause();story.hidden=true;picker.hidden=false;});
+$('#characterReplay')?.addEventListener('click',()=>{const v=$('#characterMotion');v.pause();story.hidden=true;picker.hidden=false;});
 $('#characterListen')?.addEventListener('click',()=>{const c=characterStories[selectedCharacter];if(!c||!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(c.en);u.lang='en-IN';u.rate=.88;speechSynthesis.speak(u);});
 document.addEventListener('nativity:targetfound',showCharacterPicker);
-document.addEventListener('nativity:targetlost',()=>{clearTimeout(greetingTimer);if(journey)journey.hidden=true;if('speechSynthesis'in window)speechSynthesis.cancel();});
+document.addEventListener('nativity:targetlost',()=>{clearTimeout(greetingTimer);if(journey)journey.hidden=true;const v=$('#characterMotion');if(v)v.pause();if('speechSynthesis'in window)speechSynthesis.cancel();});
 
 function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}stopNativityAR();$('#camera').srcObject=null;$('#cameraStatus').textContent='Camera is off.';$('#stopCamera').hidden=true;}
 $('#startCamera').onclick=startCamera;$('#stopCamera').onclick=stopCamera;window.addEventListener('pagehide',stopCamera);
