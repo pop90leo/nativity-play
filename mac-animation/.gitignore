@@ -1,0 +1,8 @@
+# Never commit AI weights, user inputs, or generated media
+LivePortrait/
+inputs/
+outputs/
+*.mp4
+*.pth
+*.onnx
+*.pkl
