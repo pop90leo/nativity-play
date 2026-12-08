@@ -33,7 +33,9 @@ function addNativity2D(anchor) {
   // These are transparent 2D character illustrations, not 3D meshes.
   // Keep the composite of Mary, the infant and manger as the central focal point.
   addSprite(group, '/nativity-play/characters/mary_baby_manger.webp', -0.10, 0.18, 0.50, 2);
-  addSprite(group, '/nativity-play/characters/joseph.webp', 0.22, 0.17, 0.29, 3);
+  addSprite(group, '/nativity-play/characters/joseph.webp', 0.12, 0.10, 0.25, 3);
+  addSprite(group, '/nativity-play/characters/shepherd.webp', -0.31, 0.08, 0.22, 4);
+  addSprite(group, '/nativity-play/characters/magi.webp', 0.34, 0.08, 0.22, 5);
 
   // A soft, flat glow behind the figures helps the cut-outs sit naturally in the stable.
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({
@@ -84,10 +86,12 @@ export async function startNativityAR(container, statusElement) {
   const anchor = mindar.addAnchor(0);
   addNativity2D(anchor);
   anchor.onTargetFound = () => {
-    if (statusElement) statusElement.textContent = 'Nativity image detected — realistic 2D characters are now displayed.';
+    if (statusElement) statusElement.textContent = 'Nativity image detected — meet the characters.';
+    document.dispatchEvent(new Event('nativity:targetfound'));
   };
   anchor.onTargetLost = () => {
     if (statusElement) statusElement.textContent = 'Looking for the Nativity image… Keep the full picture visible and steady.';
+    document.dispatchEvent(new Event('nativity:targetlost'));
   };
 
   try {
