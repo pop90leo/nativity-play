@@ -30,3 +30,6 @@
 .character-actions .primary{padding:10px 12px;font-size:9px}
 .character-actions .quiet{font-size:9px}
 @media(max-width:480px){.character-journey{left:7px;right:7px;bottom:7px;padding:11px}.character-choice img{height:54px}.character-journey h3{font-size:23px}}
+
+.character-motion{display:block;width:min(100%,320px);max-height:220px;object-fit:contain;margin:10px auto;border:1px solid #d6b47766;background:#080d11}
+.character-motion[hidden]{display:none!important}
