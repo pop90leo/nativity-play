@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101820"><title>Ambroli Nativity — AR Test</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101820;color:#f3eadb;font:14px system-ui,-apple-system,sans-serif}
+#hud{position:fixed;z-index:5;top:0;left:0;right:0;padding:14px 16px;background:linear-gradient(#101820ed,transparent);pointer-events:none}
+#hud b{display:block;color:#e1c18a;letter-spacing:.12em;font-size:11px}#status{margin-top:6px;font-size:12px}
+#help{position:fixed;z-index:5;bottom:0;left:0;right:0;padding:14px 16px 22px;background:linear-gradient(transparent,#101820f2 20%);font-size:11px;line-height:1.5;color:#ddd2c1;pointer-events:none}
+#help a{color:#e7c78d;pointer-events:auto}#back{position:fixed;z-index:6;right:12px;top:12px;color:#fff;background:#ffffff20;border:1px solid #ffffff55;border-radius:20px;padding:8px 12px;text-decoration:none;font-size:11px}
+</style>
+<script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+<script src="https://raw.githack.com/AR-js-org/AR.js/3.4.7/aframe/build/aframe-ar.js"></script>
+</head>
+<body>
+<div id="hud"><b>AMBROLI MARATHI CHURCH · AR LAB</b><div id="status">Starting camera… point at the Hiro marker.</div></div>
+<a id="back" href="./">← Main experience</a>
+<div id="help">TEST MODE — This is a simple geometric Nativity mock-up, not the final artwork. Use a second phone or print the Hiro marker below. Keep the marker flat, bright and fully visible. Camera permission is required.</div>
+<a-scene embedded vr-mode-ui="enabled:false" renderer="logarithmicDepthBuffer:true; colorManagement:true" arjs="trackingMethod:best; sourceType:webcam; debugUIEnabled:false;" loading-screen="enabled:false">
+  <a-marker preset="hiro" emitevents="true" smooth="true" smooth-count="5">
+    <a-entity>
+      <!-- warm ground and stable -->
+      <a-box position="0 0.015 0" width="1.45" height="0.03" depth="1.05" material="color:#6b5035;roughness:1"></a-box>
+      <a-box position="0 0.35 -0.18" width="1.1" height="0.7" depth="0.12" material="color:#75502e"></a-box>
+      <a-box position="0 0.36 0.2" width="1.1" height="0.7" depth="0.1" material="color:#8c6338"></a-box>
+      <a-box position="-0.53 0.35 0" width="0.1" height="0.7" depth="0.5" material="color:#694629"></a-box>
+      <a-box position="0.53 0.35 0" width="0.1" height="0.7" depth="0.5" material="color:#694629"></a-box>
+      <a-cone position="0 0.95 0" radius-bottom="0.85" radius-top="0.04" height="0.65" rotation="90 0 0" material="color:#493728"></a-cone>
+      <!-- manger and infant -->
+      <a-box position="0 0.19 0.55" width="0.48" height="0.08" depth="0.24" rotation="0 0 -8" material="color:#a77a43"></a-box>
+      <a-cylinder position="0 0.3 0.55" radius="0.11" height="0.12" rotation="0 0 90" material="color:#f1dfc0"></a-cylinder>
+      <a-sphere position="0 0.37 0.55" radius="0.075" material="color:#e5b98f"></a-sphere>
+      <!-- Mary -->
+      <a-cylinder position="-0.35 0.36 0.48" radius="0.14" height="0.52" material="color:#31516b"></a-cylinder>
+      <a-sphere position="-0.35 0.68 0.48" radius="0.12" material="color:#bd8867"></a-sphere>
+      <a-cone position="-0.35 0.77 0.48" radius-bottom="0.16" radius-top="0.02" height="0.2" material="color:#d9d0bd"></a-cone>
+      <!-- Joseph -->
+      <a-cylinder position="0.36 0.38 0.48" radius="0.15" height="0.55" material="color:#79553b"></a-cylinder>
+      <a-sphere position="0.36 0.72 0.48" radius="0.12" material="color:#bd8867"></a-sphere>
+      <a-cone position="0.36 0.82 0.48" radius-bottom="0.17" radius-top="0.02" height="0.22" material="color:#594638"></a-cone>
+      <!-- star -->
+      <a-octahedron position="0 1.42 -0.12" radius="0.17" material="color:#ffe4a1;emissive:#e6b95f;emissiveIntensity:0.8"></a-octahedron>
+      <a-light type="point" color="#ffd78b" intensity="1.2" distance="3" position="0 1.25 0.2"></a-light>
+      <a-text value="THE LIGHT HAS COME" position="0 1.68 0" align="center" color="#fff0cf" width="2.8" scale="0.7 0.7 0.7"></a-text>
+    </a-entity>
+  </a-marker>
+  <a-entity camera></a-entity>
+</a-scene>
+<script>
+const statusEl=document.getElementById('status');
+document.querySelector('a-marker').addEventListener('markerFound',()=>statusEl.textContent='Hiro marker detected — Nativity model is anchored!');
+document.querySelector('a-marker').addEventListener('markerLost',()=>statusEl.textContent='Marker not visible — bring the Hiro pattern back into view.');
+window.addEventListener('load',()=>setTimeout(()=>{if(statusEl.textContent==='Starting camera… point at the Hiro marker.')statusEl.textContent='Allow camera access, then point at the Hiro marker. If prompted, choose the rear camera.'},2500));
+</script>
+</body></html>
