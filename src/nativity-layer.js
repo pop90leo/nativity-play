@@ -1,7 +1,9 @@
-import nativityB64 from './assets/nativity-family.webp.b64?raw';
+import nativityPart1 from './assets/nativity-1.b64?raw';
+import nativityPart2 from './assets/nativity-2.b64?raw';
+import nativityPart3 from './assets/nativity-3.b64?raw';
 import './nativity-layer.css';
 
-const source = 'data:image/webp;base64,' + nativityB64.trim();
+const source = 'data:image/webp;base64,' + nativityPart1.trim() + nativityPart2.trim() + nativityPart3.trim();
 
 function mountNativityArt() {
   const hero = document.querySelector('.hero-art');
@@ -28,8 +30,7 @@ function mountNativityArt() {
   }
 
   const syncScene = () => {
-    const isManger = visual.dataset.scene === 'manger';
-    visual.classList.toggle('show-nativity-scene', isManger);
+    visual.classList.toggle('show-nativity-scene', visual.dataset.scene === 'manger');
   };
   syncScene();
 
