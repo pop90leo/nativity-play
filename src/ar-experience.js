@@ -32,8 +32,8 @@ function addNativity2D(anchor) {
 
   // These are transparent 2D character illustrations, not 3D meshes.
   // Keep the composite of Mary, the infant and manger as the central focal point.
-  addSprite(group, '/nativity-play/characters/mary_baby_manger.webp', -0.12, -0.12, 0.64, 2);
-  addSprite(group, '/nativity-play/characters/joseph.webp', 0.27, -0.10, 0.34, 3);
+  addSprite(group, '/nativity-play/characters/mary_baby_manger.webp', -0.10, 0.18, 0.50, 2);
+  addSprite(group, '/nativity-play/characters/joseph.webp', 0.22, 0.17, 0.29, 3);
 
   // A soft, flat glow behind the figures helps the cut-outs sit naturally in the stable.
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({
@@ -43,8 +43,8 @@ function addNativity2D(anchor) {
     depthWrite: false,
     opacity: 0.38
   }));
-  glow.position.set(0.04, 0.05, 0.18);
-  glow.scale.set(0.78, 0.78, 1);
+  glow.position.set(0.02, 0.20, 0.18);
+  glow.scale.set(0.62, 0.62, 1);
   glow.renderOrder = 1;
   group.add(glow);
 
