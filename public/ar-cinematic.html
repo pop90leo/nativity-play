@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101820"><title>Ambroli Nativity — Cinematic AR</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101820;color:#f3eadb;font:14px system-ui,-apple-system,sans-serif}#hud{position:fixed;z-index:5;top:0;left:0;right:0;padding:14px 16px;background:linear-gradient(#101820ed,transparent);pointer-events:none}#hud b{display:block;color:#e1c18a;letter-spacing:.12em;font-size:11px}#status{margin-top:6px;font-size:12px;max-width:85%}#help{position:fixed;z-index:5;bottom:0;left:0;right:0;padding:14px 16px 22px;background:linear-gradient(transparent,#101820f2 20%);font-size:11px;line-height:1.5;color:#ddd2c1;pointer-events:none}#back{position:fixed;z-index:6;right:12px;top:12px;color:#fff;background:#ffffff20;border:1px solid #ffffff55;border-radius:20px;padding:8px 12px;text-decoration:none;font-size:11px}.panel{position:fixed;z-index:7;left:12px;right:12px;bottom:92px;background:#101820eF;border:1px solid #ffffff35;border-radius:14px;padding:12px;color:#eee;max-width:440px;margin:auto}.panel label{display:block;font-size:11px;color:#e3c184;margin-bottom:6px}.panel input{width:100%;accent-color:#d6b477}.panel small{display:block;color:#c5baa9;margin-top:5px;font-size:10px}
+</style>
+<script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script><script src="https://raw.githack.com/AR-js-org/AR.js/3.4.7/aframe/build/aframe-ar.js"></script>
+</head><body>
+<div id="hud"><b>AMBROLI MARATHI CHURCH · CINEMATIC AR</b><div id="status">Starting camera… point at the Hiro marker.</div></div><a id="back" href="./ar-test.html">← Previous AR test</a>
+<div id="help">PHOTOREALISTIC ASSET PIPELINE · This page is prepared to load separate licensed GLB characters. It will not substitute cartoon geometry or pretend that missing models are realistic. Marker tracking is for development only; final alignment uses the actual full Nativity image.</div>
+<div class="panel"><label for="height">Target character height: <strong id="heightValue">61 cm</strong></label><input id="height" type="range" min="30" max="100" value="61"><small>Calibration control only. Exact scale requires a measured marker or known-size reference in the real scene.</small></div>
+<a-scene embedded vr-mode-ui="enabled:false" renderer="colorManagement:true; physicallyCorrectLights:true; toneMapping:ACESFilmic; exposure:1.15" arjs="trackingMethod:best; sourceType:webcam; debugUIEnabled:false;" loading-screen="enabled:false">
+<a-assets timeout="8000">
+ <a-asset-item id="maryAsset" src="./ar-assets/mary.glb"></a-asset-item>
+ <a-asset-item id="josephAsset" src="./ar-assets/joseph.glb"></a-asset-item>
+ <a-asset-item id="jesusAsset" src="./ar-assets/infant-jesus.glb"></a-asset-item>
+</a-assets>
+<a-marker preset="hiro" emitevents="true" smooth="true" smooth-count="5">
+ <a-entity id="characterRoot" position="0 0 0">
+  <a-entity id="marySlot" position="-0.38 0 0.08" rotation="0 0 0" fit-height="target: #maryAsset; height: 0.61"><a-gltf-model src="#maryAsset"></a-gltf-model></a-entity>
+  <a-entity id="josephSlot" position="0.38 0 0.08" rotation="0 0 0" fit-height="target: #josephAsset; height: 0.61"><a-gltf-model src="#josephAsset"></a-gltf-model></a-entity>
+  <a-entity id="jesusSlot" position="0 0.08 0.42" rotation="0 0 0" fit-height="target: #jesusAsset; height: 0.24"><a-gltf-model src="#jesusAsset"></a-gltf-model></a-entity>
+  <a-entity id="assetPending" position="0 0.9 0"><a-text value="PHOTOREALISTIC GLB ASSETS\nNOT INSTALLED YET" align="center" color="#ffe8bd" width="2.5"></a-text></a-entity>
+ </a-entity>
+</a-marker><a-entity camera></a-entity></a-scene>
+<script>
+AFRAME.registerComponent('fit-height',{schema:{target:{type:'selector'},height:{type:'number',default:.61}},init(){const asset=this.data.target;const model=this.el.querySelector('a-gltf-model');if(!asset||!model)return;const apply=()=>{const obj=model.getObject3D('mesh');if(!obj)return;const box=new THREE.Box3().setFromObject(obj);const size=box.getSize(new THREE.Vector3());if(!size.y)return;const s=this.data.height/size.y;model.setAttribute('scale',s+' '+s+' '+s);model.setAttribute('position','0 0 0');};model.addEventListener('model-loaded',apply);}});
+const statusEl=document.getElementById('status'),marker=document.querySelector('a-marker');
+marker.addEventListener('markerFound',()=>statusEl.textContent='Hiro marker detected. Waiting for approved photorealistic GLB assets.');marker.addEventListener('markerLost',()=>statusEl.textContent='Marker not visible — bring the Hiro pattern back into view.');
+document.querySelectorAll('a-gltf-model').forEach(m=>{m.addEventListener('model-loaded',()=>{document.getElementById('assetPending').setAttribute('visible','false');statusEl.textContent='Character model loaded.'});m.addEventListener('model-error',()=>statusEl.textContent='A character GLB is missing or could not load. See public/ar-assets/README.md.')});
+const slider=document.getElementById('height');slider.addEventListener('input',()=>{const cm=Number(slider.value);document.getElementById('heightValue').textContent=cm+' cm';document.querySelectorAll('[fit-height]').forEach(el=>el.setAttribute('fit-height','height',cm/100));});
+window.addEventListener('load',()=>setTimeout(()=>{if(statusEl.textContent.startsWith('Starting camera'))statusEl.textContent='Allow camera access, then point at the Hiro marker.'},2500));
+</script></body></html>
