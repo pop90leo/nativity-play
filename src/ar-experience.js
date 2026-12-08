@@ -4,63 +4,66 @@ import * as THREE from 'three';
 let mindar = null;
 let animationStarted = false;
 
-function addStarterNativity(anchor) {
+function addSprite(group, url, x, y, width, order = 1) {
+  const loader = new THREE.TextureLoader();
+  loader.load(url, (texture) => {
+    texture.colorSpace = THREE.SRGBColorSpace;
+    const image = texture.image;
+    const aspect = image.width / image.height;
+    const material = new THREE.SpriteMaterial({
+      map: texture,
+      transparent: true,
+      depthTest: false,
+      depthWrite: false
+    });
+    const sprite = new THREE.Sprite(material);
+    sprite.position.set(x, y, 0.2 + order * 0.001);
+    sprite.scale.set(width, width / aspect, 1);
+    sprite.renderOrder = order;
+    group.add(sprite);
+  }, undefined, (error) => {
+    console.error('Could not load Nativity 2D asset:', url, error);
+  });
+}
+
+function addNativity2D(anchor) {
   const group = new THREE.Group();
-  // Keep the complete starter scene inside the image target instead of below it.
-  group.scale.setScalar(0.48);
-  group.position.set(0, 0.015, 0.16);
   anchor.group.add(group);
 
-  const gold = new THREE.MeshStandardMaterial({ color: 0xd6b477, roughness: 0.72 });
-  const warm = new THREE.MeshStandardMaterial({ color: 0xf0d9a5, roughness: 0.8 });
-  const dark = new THREE.MeshStandardMaterial({ color: 0x60472d, roughness: 0.9 });
-  const cloth = new THREE.MeshStandardMaterial({ color: 0xf4ead7, roughness: 1 });
+  // These are transparent 2D character illustrations, not 3D meshes.
+  // Keep the composite of Mary, the infant and manger as the central focal point.
+  addSprite(group, '/nativity-play/characters/mary_baby_manger.webp', -0.12, -0.12, 0.64, 2);
+  addSprite(group, '/nativity-play/characters/joseph.webp', 0.27, -0.10, 0.34, 3);
 
-  const ground = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.035, 0.42), dark);
-  ground.position.set(0, -0.32, 0);
-  group.add(ground);
+  // A soft, flat glow behind the figures helps the cut-outs sit naturally in the stable.
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: makeGlowTexture(),
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+    opacity: 0.38
+  }));
+  glow.position.set(0.04, 0.05, 0.18);
+  glow.scale.set(0.78, 0.78, 1);
+  glow.renderOrder = 1;
+  group.add(glow);
 
-  // Manger and the swaddled child
-  const manger = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.12, 0.18), gold);
-  manger.position.set(0, -0.20, 0.03);
-  group.add(manger);
-  const baby = new THREE.Mesh(new THREE.SphereGeometry(0.075, 20, 16), cloth);
-  baby.scale.set(1.25, 0.65, 0.7);
-  baby.position.set(0, -0.10, 0.04);
-  group.add(baby);
-  const babyHead = new THREE.Mesh(new THREE.SphereGeometry(0.052, 20, 16), warm);
-  babyHead.position.set(0, -0.055, 0.05);
-  group.add(babyHead);
-
-  // Mary and Joseph: simple, deliberately symbolic 3D figures
-  const figure = (x, height, material, lean) => {
-    const body = new THREE.Mesh(new THREE.ConeGeometry(0.13, height * 0.68, 24), material);
-    body.position.set(x, -0.32 + height * 0.34, 0.015);
-    body.rotation.z = lean;
-    group.add(body);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.075, 20, 16), warm);
-    head.position.set(x + Math.sin(lean) * 0.08, -0.32 + height * 0.77, 0.03);
-    group.add(head);
-  };
-  figure(-0.34, 0.55, cloth, -0.2);
-  figure(0.34, 0.62, gold, 0.18);
-
-  const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.095, 0), warm);
-  star.position.set(0, 0.43, 0.08);
-  group.add(star);
-
-  const halo = new THREE.Mesh(
-    new THREE.TorusGeometry(0.16, 0.009, 8, 48),
-    new THREE.MeshBasicMaterial({ color: 0xf4d79c, transparent: true, opacity: 0.8 })
-  );
-  halo.position.set(0, -0.10, 0.12);
-  group.add(halo);
-
-  const ambient = new THREE.AmbientLight(0xffffff, 2.0);
-  const key = new THREE.DirectionalLight(0xffe4b5, 2.2);
-  key.position.set(0.2, 0.8, 1.2);
-  group.add(ambient, key);
   return group;
+}
+
+function makeGlowTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 128;
+  const context = canvas.getContext('2d');
+  const gradient = context.createRadialGradient(64, 64, 2, 64, 64, 62);
+  gradient.addColorStop(0, 'rgba(255,218,145,0.65)');
+  gradient.addColorStop(0.45, 'rgba(255,194,105,0.22)');
+  gradient.addColorStop(1, 'rgba(255,194,105,0)');
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, 128, 128);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
 }
 
 export async function startNativityAR(container, statusElement) {
@@ -79,9 +82,9 @@ export async function startNativityAR(container, statusElement) {
 
   const { renderer, scene, camera } = mindar;
   const anchor = mindar.addAnchor(0);
-  addStarterNativity(anchor);
+  addNativity2D(anchor);
   anchor.onTargetFound = () => {
-    if (statusElement) statusElement.textContent = 'Nativity image detected — the 3D scene is attached to the display.';
+    if (statusElement) statusElement.textContent = 'Nativity image detected — realistic 2D characters are now displayed.';
   };
   anchor.onTargetLost = () => {
     if (statusElement) statusElement.textContent = 'Looking for the Nativity image… Keep the full picture visible and steady.';
