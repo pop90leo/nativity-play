@@ -23,7 +23,8 @@
   <a-mixin id="linen" material="color:#d9cdb7;roughness:1"></a-mixin>
 </a-assets>
 <a-marker preset="hiro" emitevents="true" smooth="true" smooth-count="5" smooth-tolerance="0.01" smooth-threshold="2">
-<a-entity>
+<!-- Scale calibrated for approximately 2 ft / 61 cm tall physical figures -->
+<a-entity scale="0.55 0.55 0.55">
   <!-- earthen floor and timber stable -->
   <a-box position="0 0.012 0" width="1.75" height="0.025" depth="1.35" material="color:#766044;roughness:1"></a-box>
   <a-box position="0 0.43 -0.34" width="1.35" height="0.82" depth="0.09" material="color:#65452e;roughness:1"></a-box>
@@ -102,7 +103,7 @@
 <script>
 const statusEl=document.getElementById('status');
 const marker=document.querySelector('a-marker');
-marker.addEventListener('markerFound',()=>statusEl.textContent='Hiro marker detected — detailed Nativity figures are anchored!');
+marker.addEventListener('markerFound',()=>statusEl.textContent='Hiro marker detected — Nativity model anchored at 2 ft figure scale!');
 marker.addEventListener('markerLost',()=>statusEl.textContent='Marker not visible — bring the Hiro pattern back into view.');
 window.addEventListener('load',()=>setTimeout(()=>{if(statusEl.textContent==='Starting camera… point at the Hiro marker.')statusEl.textContent='Allow camera access, then point at the Hiro marker. Use the rear camera.'},2500));
 </script>
