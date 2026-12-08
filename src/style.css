@@ -7,3 +7,26 @@
 #cameraFrame #camera[hidden]{display:none}
 .camera-overlay{z-index:3}
 .camera-close{z-index:4}
+
+/* Character greeting and selection experience */
+.camera-frame{position:relative}
+.character-journey{position:absolute;z-index:6;left:12px;right:12px;bottom:12px;max-height:82%;overflow:auto;padding:16px;background:rgba(12,19,24,.95);border:1px solid #d6b47788;backdrop-filter:blur(12px);color:var(--cream);text-align:center}
+.character-journey[hidden],[hidden]{display:none!important}
+.journey-kicker{font-size:8px;letter-spacing:.22em;color:var(--gold);font-weight:700;margin:0 0 7px}
+.character-journey h3{font:500 27px var(--serif);margin:4px 0 8px}
+.journey-welcome{animation:welcomeRise .9s ease both}
+.journey-welcome p:last-child{font-size:11px;color:#c9c0b3;margin:0}
+@keyframes welcomeRise{0%{opacity:0;transform:translateY(12px) scale(.97)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.character-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:12px}
+.character-choice{min-width:0;border:1px solid #ffffff2b;background:#ffffff0b;color:var(--cream);padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.character-choice:active,.character-choice:focus-visible{border-color:var(--gold);background:#d6b47722}
+.character-choice img{width:100%;height:68px;object-fit:contain;object-position:center bottom}
+.character-choice span{font-size:9px;line-height:1.2}
+.journey-back{display:block;margin:0 auto 10px;background:none;border:0;color:var(--gold);font-size:10px}
+.character-scripture{font-size:9px;color:var(--gold);letter-spacing:.05em}
+.character-story>p:not(.journey-kicker):not(.character-scripture){font-size:10px;line-height:1.5;color:#e4dbce;text-align:left;margin:8px 0}
+.character-story .character-marathi{border-left:2px solid var(--gold);padding-left:9px}
+.character-actions{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:10px}
+.character-actions .primary{padding:10px 12px;font-size:9px}
+.character-actions .quiet{font-size:9px}
+@media(max-width:480px){.character-journey{left:7px;right:7px;bottom:7px;padding:11px}.character-choice img{height:54px}.character-journey h3{font-size:23px}}
