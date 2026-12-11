@@ -29,7 +29,6 @@ download_if_missing() {
   fi
 }
 
-# Fetch the approved character artwork from the Nativity repository.
 download_if_missing "$BASE/mary_baby_manger.webp" "$INPUTS/mary_full.webp"
 download_if_missing "$BASE/joseph.webp" "$INPUTS/joseph_full.webp"
 download_if_missing "$BASE/shepherd.webp" "$INPUTS/shepherd_full.webp"
@@ -39,14 +38,8 @@ echo
 echo "=== Ambroli Nativity batch animation ==="
 echo "Inputs: $INPUTS"
 echo "Outputs: $OUTPUTS"
-echo
-echo "For each character, provide:"
-echo "  <character>_source.jpg"
-echo "  <character>_motion_reference.mp4"
-echo
-echo "Source crops should show ONE clear face, head and shoulders."
-echo "Do not use Mary's driving clip for the other characters."
-echo
+echo "Each character needs a face crop and its OWN driving video."
+echo "Do not reuse Mary's driving clip for the other characters."
 
 characters=(mary joseph shepherd magi)
 ready=0
@@ -69,6 +62,9 @@ for character in "${characters[@]}"; do
 
   echo
   echo "=== Animating: $character ==="
+  before_latest="$(find "$LP/animations" -type f -name '*.mp4' -print 2>/dev/null | while IFS= read -r f; do stat -f '%m %N' "$f"; done | sort -nr | head -1 || true)"
+  started_at="$(date +%s)"
+
   if (
     cd "$LP"
     PYTORCH_ENABLE_MPS_FALLBACK=1 python inference.py \
@@ -76,13 +72,16 @@ for character in "${characters[@]}"; do
       -d "$driving" \
       --flag_crop_driving_video
   ); then
-    # Preserve LivePortrait's original output; copy new MP4s into a character folder.
-    latest_mp4="$(find "$LP/animations" -type f -name '*.mp4' -print 2>/dev/null | while IFS= read -r f; do stat -f '%m %N' "$f"; done | sort -nr | head -1 | cut -d' ' -f2-)"
-    if [[ -n "${latest_mp4:-}" && -f "$latest_mp4" ]]; then
+    latest_mp4="$(find "$LP/animations" -type f -name '*.mp4' -print 2>/dev/null | while IFS= read -r f; do stat -f '%m %N' "$f"; done | sort -nr | head -1 | cut -d' ' -f2- || true)"
+    latest_meta="$(find "$LP/animations" -type f -name '*.mp4' -print 2>/dev/null | while IFS= read -r f; do stat -f '%m %N' "$f"; done | sort -nr | head -1 || true)"
+    latest_time="${latest_meta%% *}"
+
+    if [[ -n "${latest_mp4:-}" && -f "$latest_mp4" && "${latest_time:-0}" -ge "$((started_at - 2))" ]]; then
       cp "$latest_mp4" "$output_dir/${character}_animation.mp4"
       echo "Saved: $output_dir/${character}_animation.mp4"
     else
-      echo "Inference finished, but no MP4 was found under $LP/animations."
+      echo "Inference finished, but a newly updated MP4 could not be identified."
+      echo "Check the LivePortrait animations folder: $LP/animations"
       failed=$((failed + 1))
       continue
     fi
