@@ -17,7 +17,6 @@ fi
 
 mkdir -p "$INPUTS" "$OUTPUTS"
 source "$LP/.venv/bin/activate"
-
 BASE="https://raw.githubusercontent.com/pop90leo/nativity-play/main/public/characters"
 
 download_if_missing() {
@@ -36,10 +35,9 @@ download_if_missing "$BASE/magi.webp" "$INPUTS/magi_full.webp"
 
 echo
 echo "=== Ambroli Nativity batch animation ==="
-echo "Inputs: $INPUTS"
-echo "Outputs: $OUTPUTS"
+echo "Existing character outputs are preserved and skipped."
+echo "Set FORCE=1 to regenerate existing outputs."
 echo "Each character needs a face crop and its OWN driving video."
-echo "Do not reuse Mary's driving clip for the other characters."
 
 characters=(mary joseph shepherd magi)
 ready=0
@@ -50,7 +48,14 @@ for character in "${characters[@]}"; do
   source="$INPUTS/${character}_source.jpg"
   driving="$INPUTS/${character}_motion_reference.mp4"
   output_dir="$OUTPUTS/$character"
+  final_output="$output_dir/${character}_animation.mp4"
   mkdir -p "$output_dir"
+
+  if [[ -s "$final_output" && "${FORCE:-0}" != "1" ]]; then
+    echo "KEEP $character: existing output preserved at $final_output"
+    skipped=$((skipped + 1))
+    continue
+  fi
 
   if [[ ! -s "$source" || ! -s "$driving" ]]; then
     echo "SKIP $character:"
@@ -62,9 +67,7 @@ for character in "${characters[@]}"; do
 
   echo
   echo "=== Animating: $character ==="
-  before_latest="$(find "$LP/animations" -type f -name '*.mp4' -print 2>/dev/null | while IFS= read -r f; do stat -f '%m %N' "$f"; done | sort -nr | head -1 || true)"
   started_at="$(date +%s)"
-
   if (
     cd "$LP"
     PYTORCH_ENABLE_MPS_FALLBACK=1 python inference.py \
@@ -72,20 +75,18 @@ for character in "${characters[@]}"; do
       -d "$driving" \
       --flag_crop_driving_video
   ); then
-    latest_mp4="$(find "$LP/animations" -type f -name '*.mp4' -print 2>/dev/null | while IFS= read -r f; do stat -f '%m %N' "$f"; done | sort -nr | head -1 | cut -d' ' -f2- || true)"
     latest_meta="$(find "$LP/animations" -type f -name '*.mp4' -print 2>/dev/null | while IFS= read -r f; do stat -f '%m %N' "$f"; done | sort -nr | head -1 || true)"
     latest_time="${latest_meta%% *}"
-
+    latest_mp4="${latest_meta#* }"
     if [[ -n "${latest_mp4:-}" && -f "$latest_mp4" && "${latest_time:-0}" -ge "$((started_at - 2))" ]]; then
-      cp "$latest_mp4" "$output_dir/${character}_animation.mp4"
-      echo "Saved: $output_dir/${character}_animation.mp4"
+      cp "$latest_mp4" "$final_output"
+      echo "Saved: $final_output"
+      ready=$((ready + 1))
     else
       echo "Inference finished, but a newly updated MP4 could not be identified."
-      echo "Check the LivePortrait animations folder: $LP/animations"
+      echo "Check: $LP/animations"
       failed=$((failed + 1))
-      continue
     fi
-    ready=$((ready + 1))
   else
     echo "FAILED: $character. See the error above."
     failed=$((failed + 1))
@@ -95,7 +96,7 @@ done
 echo
 echo "=== Batch summary ==="
 echo "Generated: $ready"
-echo "Skipped (missing inputs): $skipped"
+echo "Kept or skipped: $skipped"
 echo "Failed: $failed"
 echo "Character outputs: $OUTPUTS"
 open "$OUTPUTS"
