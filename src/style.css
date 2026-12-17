@@ -118,3 +118,21 @@ html.camera-active body>#cameraFrame>video:not(#camera),html.camera-active body>
 /* Keep the raw camera preview visible if AR tracking is unsupported or fails. */
 .camera-frame.camera-preview-only #camera{display:block!important;z-index:1!important}
 .camera-frame.camera-preview-only .camera-overlay{z-index:3!important}
+
+/* iOS Chrome viewport fallback: avoid fixing the document itself, which can jump to scrollY=0. */
+html.ios-chrome-camera,html.ios-chrome-camera body{
+ position:static!important;inset:auto!important;width:100%!important;height:auto!important;
+ min-height:100%!important;overflow:hidden!important;transform:none!important;
+}
+html.ios-chrome-camera body.camera-active{
+ position:static!important;inset:auto!important;height:auto!important;min-height:100%!important;
+ overflow:hidden!important;overscroll-behavior:none!important;
+}
+html.ios-chrome-camera body.camera-active>#cameraFrame{
+ position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;
+ z-index:2147483647!important;margin:0!important;border:0!important;border-radius:0!important;
+}
+html.ios-chrome-camera body.camera-active>#cameraFrame>video:not(#camera),
+html.ios-chrome-camera body.camera-active>#cameraFrame>canvas{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;
+}
