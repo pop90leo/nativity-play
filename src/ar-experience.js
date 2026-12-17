@@ -3,6 +3,8 @@ import * as THREE from 'three';
 
 let mindar = null;
 let animationStarted = false;
+let nativityGroup = null;
+const motionClock = new THREE.Clock();
 
 function addSprite(group, url, x, y, width, order = 1) {
   const loader = new THREE.TextureLoader();
@@ -20,6 +22,7 @@ function addSprite(group, url, x, y, width, order = 1) {
     sprite.position.set(x, y, 0.2 + order * 0.001);
     sprite.scale.set(width, width / aspect, 1);
     sprite.renderOrder = order;
+    sprite.userData.idleMotion = { y: sprite.position.y, scaleX: sprite.scale.x, scaleY: sprite.scale.y, phase: Math.random() * Math.PI * 2 };
     group.add(sprite);
   }, undefined, (error) => {
     console.error('Could not load Nativity 2D asset:', url, error);
@@ -29,6 +32,7 @@ function addSprite(group, url, x, y, width, order = 1) {
 function addNativity2D(anchor) {
   const group = new THREE.Group();
   anchor.group.add(group);
+  nativityGroup = group;
 
   // These are transparent 2D character illustrations, not 3D meshes.
   // Keep the composite of Mary, the infant and manger as the central focal point.
@@ -96,7 +100,21 @@ export async function startNativityAR(container, statusElement) {
 
   try {
     await mindar.start();
-    renderer.setAnimationLoop(() => renderer.render(scene, camera));
+    renderer.setAnimationLoop(() => {
+      const elapsed = motionClock.getElapsedTime();
+      if (nativityGroup) {
+        nativityGroup.children.forEach((child) => {
+          const motion = child.userData.idleMotion;
+          if (!motion) return;
+          const wave = Math.sin(elapsed * 1.15 + motion.phase);
+          child.position.y = motion.y + wave * 0.012;
+          child.scale.set(motion.scaleX * (1 + wave * 0.006), motion.scaleY * (1 + wave * 0.006), 1);
+        });
+        const glow = nativityGroup.children.find((child) => child.material?.map && child.material.map.image?.width === 128);
+        if (glow) glow.material.opacity = 0.30 + (Math.sin(elapsed * 1.4) + 1) * 0.07;
+      }
+      renderer.render(scene, camera);
+    });
     animationStarted = true;
     if (statusElement) statusElement.textContent = 'Camera is live. Looking for the Nativity image…';
     return true;
@@ -123,5 +141,6 @@ export async function stopNativityAR() {
     if (oldVideo) oldVideo.hidden = false;
   }
   mindar = null;
+  nativityGroup = null;
   animationStarted = false;
 }
