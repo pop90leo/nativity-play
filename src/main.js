@@ -130,15 +130,21 @@ shepherd:'https://www.youtube.com/watch?v=3Yugdax_Or4',
 magi:'https://www.youtube.com/watch?v=rxVv-NMLwwQ'
 };
 $('#characterListen')?.addEventListener('click',()=>{
- const c=characterStories[selectedCharacter];
  const videoUrl=characterVideoLinks[selectedCharacter];
- if(!c||!videoUrl)return;
- const id=new URL(videoUrl).searchParams.get('v');
- if(!id)return;
- // Open the official HTTPS universal link directly from the tap. iOS can
- // hand this link to the YouTube app when installed; otherwise it opens YouTube
- // in the browser. Avoid youtube:// plus a timer, which Chrome may block.
- window.location.assign('https://www.youtube.com/watch?v='+id);
+ if(!characterStories[selectedCharacter]||!videoUrl)return;
+ // Open YouTube from the user's direct tap in a fresh browsing context.
+ // This avoids navigating the AR camera page away while it owns the camera,
+ // and lets iOS/Android resolve YouTube's HTTPS universal/app link.
+ const link=document.createElement('a');
+ link.href=videoUrl;
+ link.target='_blank';
+ link.rel='noopener noreferrer';
+ link.referrerPolicy='no-referrer';
+ link.style.display='none';
+ document.body.appendChild(link);
+ link.click();
+ link.remove();
+ $('#cameraStatus').textContent='Opening the selected story on YouTube…';
 });
 document.addEventListener('nativity:targetfound',showCharacterPicker);
 document.addEventListener('nativity:targetlost',()=>{clearTimeout(greetingTimer);if(journey)journey.hidden=true;const v=$('#characterMotion');if(v)v.pause();if('speechSynthesis'in window)speechSynthesis.cancel();});
