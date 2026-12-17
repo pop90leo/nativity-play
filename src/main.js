@@ -47,8 +47,11 @@ async function startCamera(){
  const status=$('#cameraStatus'),frame=$('#cameraFrame');
  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){status.textContent='Camera access requires HTTPS and a supported browser.';return;}
  frame.classList.add('camera-immersive');
- if(frame.requestFullscreen){try{await frame.requestFullscreen({navigationUI:'hide'});}catch(error){console.info('Fullscreen is not available; using immersive camera view.',error);}}
- if(screen.orientation?.lock){try{await screen.orientation.lock('landscape');}catch(error){status.textContent='Rotate your phone to landscape for the best full-screen Nativity experience.';}}
+ // Invoke both browser requests directly from the tap, before awaiting either one.
+ const fullscreenRequest=frame.requestFullscreen?frame.requestFullscreen({navigationUI:'hide'}):Promise.resolve();
+ const orientationRequest=screen.orientation?.lock?screen.orientation.lock('landscape'):Promise.resolve();
+ try{await fullscreenRequest;}catch(error){console.info('Fullscreen is not available; using immersive camera view.',error);}
+ try{await orientationRequest;}catch(error){status.textContent='Rotate your phone to landscape for the best full-screen Nativity experience.';}
  try{await startNativityAR(frame,status);$('#stopCamera').hidden=false;}
  catch(e){console.error('Image tracking could not start:',e);try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});$('#camera').srcObject=stream;status.textContent='Camera preview is available, but image tracking could not load. Check that public/targets.mind is in the deployed site.';$('#stopCamera').hidden=false;}catch(cameraError){frame.classList.remove('camera-immersive');if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{});status.textContent=cameraError.name==='NotAllowedError'?'Camera permission was denied. Allow camera access in browser settings and try again.':'Could not start the camera. Check permissions and use the HTTPS website.';}}
 }
