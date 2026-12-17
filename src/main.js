@@ -46,15 +46,21 @@ document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.datase
 async function startCamera(){
  const status=$('#cameraStatus'),frame=$('#cameraFrame');
  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){status.textContent='Camera access requires HTTPS and a supported browser.';return;}
- cameraPlaceholder=document.createComment('camera-frame-placeholder');
- frame.parentNode.insertBefore(cameraPlaceholder,frame);
- document.body.appendChild(frame);
  const ua=navigator.userAgent;
  const isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  const isChromeIOS=/CriOS/i.test(ua);
- document.documentElement.classList.toggle('ios-chrome-camera',isIOS&&isChromeIOS);
- document.documentElement.classList.add('camera-active');
- document.body.classList.add('camera-active');
+ const useIOSChromeViewport=isIOS&&isChromeIOS;
+ // iOS Chrome jumps the document to scrollY=0 when its body is made fixed or
+ // when the camera node is reparented during a tap. Keep the node in its
+ // original section and leave html/body scrolling styles untouched on this path.
+ if(!useIOSChromeViewport){
+   cameraPlaceholder=document.createComment('camera-frame-placeholder');
+   frame.parentNode.insertBefore(cameraPlaceholder,frame);
+   document.body.appendChild(frame);
+   document.documentElement.classList.add('camera-active');
+   document.body.classList.add('camera-active');
+ }
+ document.documentElement.classList.toggle('ios-chrome-camera',useIOSChromeViewport);
  frame.classList.add('camera-immersive');
  // Inline viewport sizing is a fallback for iOS in-app browsers that ignore Fullscreen API requests.
  Object.assign(frame.style,{position:'fixed',inset:'0',width:'100vw',height:'100vh',height:'100dvh',minWidth:'100vw',minHeight:'100vh',maxWidth:'none',maxHeight:'none',margin:'0',padding:'0',border:'0',zIndex:'2147483647',overflow:'hidden',background:'#000'});
