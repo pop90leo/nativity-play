@@ -109,3 +109,8 @@ body.camera-active>#cameraFrame canvas{
 body.camera-active>#cameraFrame .camera-overlay{position:absolute!important;inset:6%!important;z-index:5!important}
 body.camera-active>#cameraFrame .camera-close{position:fixed!important;top:max(12px,env(safe-area-inset-top))!important;right:max(12px,env(safe-area-inset-right))!important;z-index:2147483647!important}
 body.camera-active>#cameraFrame .character-journey{position:absolute!important;left:4%!important;right:4%!important;bottom:4%!important;max-height:86%!important;z-index:10!important}
+
+html.camera-active,html.camera-active body{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;height:100dvh!important;overflow:hidden!important;margin:0!important;padding:0!important;background:#000!important}
+html.camera-active body>*:not(#cameraFrame){display:none!important}
+html.camera-active body>#cameraFrame{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;z-index:2147483647!important}
+html.camera-active body>#cameraFrame>video:not(#camera),html.camera-active body>#cameraFrame>canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important}
