@@ -3,6 +3,8 @@ import * as THREE from 'three';
 
 let mindar = null;
 let animationStarted = false;
+let resizeObserver = null;
+let resizeHandler = null;
 
 function addSprite(group, url, x, y, width, order = 1) {
   const loader = new THREE.TextureLoader();
@@ -98,6 +100,33 @@ export async function startNativityAR(container, statusElement) {
 
   try {
     await mindar.start();
+
+    // iOS Chrome can report a visual viewport narrower than the device screen
+    // while its browser controls are visible. Keep the WebGL canvas and camera
+    // layers sized to the actual AR container whenever that viewport changes.
+    const resizeAR = () => {
+      if (!mindar || !container.isConnected) return;
+      const width = Math.max(1, Math.round(container.getBoundingClientRect().width));
+      const height = Math.max(1, Math.round(container.getBoundingClientRect().height));
+      renderer.setSize(width, height, false);
+      renderer.domElement.style.setProperty('width', '100%', 'important');
+      renderer.domElement.style.setProperty('height', '100%', 'important');
+      container.querySelectorAll('video').forEach((video) => {
+        video.style.setProperty('width', '100%', 'important');
+        video.style.setProperty('height', '100%', 'important');
+        video.style.setProperty('max-width', 'none', 'important');
+        video.style.setProperty('max-height', 'none', 'important');
+      });
+    };
+    resizeHandler = resizeAR;
+    window.addEventListener('resize', resizeHandler);
+    window.visualViewport?.addEventListener('resize', resizeHandler);
+    window.visualViewport?.addEventListener('scroll', resizeHandler);
+    if ('ResizeObserver' in window) {
+      resizeObserver = new ResizeObserver(resizeAR);
+      resizeObserver.observe(container);
+    }
+    resizeAR();
     renderer.setAnimationLoop(() => renderer.render(scene, camera));
     animationStarted = true;
     if (statusElement) statusElement.textContent = 'Camera is live. Looking for the Nativity image…';
@@ -109,6 +138,16 @@ export async function startNativityAR(container, statusElement) {
 }
 
 export async function stopNativityAR() {
+  if (resizeObserver) {
+    resizeObserver.disconnect();
+    resizeObserver = null;
+  }
+  if (resizeHandler) {
+    window.removeEventListener('resize', resizeHandler);
+    window.visualViewport?.removeEventListener('resize', resizeHandler);
+    window.visualViewport?.removeEventListener('scroll', resizeHandler);
+    resizeHandler = null;
+  }
   if (!mindar) return;
   try {
     if (animationStarted) mindar.renderer.setAnimationLoop(null);
