@@ -46,6 +46,7 @@ document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.datase
 async function startCamera(){
  const status=$('#cameraStatus'),frame=$('#cameraFrame');
  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){status.textContent='Camera access requires HTTPS and a supported browser.';return;}
+ document.body.classList.add('camera-active');
  frame.classList.add('camera-immersive');
  // Invoke both browser requests directly from the tap, before awaiting either one.
  const fullscreenRequest=frame.requestFullscreen?frame.requestFullscreen({navigationUI:'hide'}):Promise.resolve();
@@ -53,7 +54,7 @@ async function startCamera(){
  try{await fullscreenRequest;}catch(error){console.info('Fullscreen is not available; using immersive camera view.',error);}
  try{await orientationRequest;}catch(error){status.textContent='Rotate your phone to landscape for the best full-screen Nativity experience.';}
  try{await startNativityAR(frame,status);$('#stopCamera').hidden=false;}
- catch(e){console.error('Image tracking could not start:',e);try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});$('#camera').srcObject=stream;status.textContent='Camera preview is available, but image tracking could not load. Check that public/targets.mind is in the deployed site.';$('#stopCamera').hidden=false;}catch(cameraError){frame.classList.remove('camera-immersive');if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{});status.textContent=cameraError.name==='NotAllowedError'?'Camera permission was denied. Allow camera access in browser settings and try again.':'Could not start the camera. Check permissions and use the HTTPS website.';}}
+ catch(e){console.error('Image tracking could not start:',e);try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});$('#camera').srcObject=stream;status.textContent='Camera preview is available, but image tracking could not load. Check that public/targets.mind is in the deployed site.';$('#stopCamera').hidden=false;}catch(cameraError){frame.classList.remove('camera-immersive');document.body.classList.remove('camera-active');if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{});status.textContent=cameraError.name==='NotAllowedError'?'Camera permission was denied. Allow camera access in browser settings and try again.':'Could not start the camera. Check permissions and use the HTTPS website.';}}
 }
 
 const characterStories={
@@ -84,6 +85,6 @@ $('#characterListen')?.addEventListener('click',()=>{
 document.addEventListener('nativity:targetfound',showCharacterPicker);
 document.addEventListener('nativity:targetlost',()=>{clearTimeout(greetingTimer);if(journey)journey.hidden=true;const v=$('#characterMotion');if(v)v.pause();if('speechSynthesis'in window)speechSynthesis.cancel();});
 
-async function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}await stopNativityAR();$('#camera').srcObject=null;$('#cameraStatus').textContent='Camera is off.';$('#stopCamera').hidden=true;$('#cameraFrame').classList.remove('camera-immersive');if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{});if(screen.orientation?.unlock)screen.orientation.unlock();}
+async function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}await stopNativityAR();$('#camera').srcObject=null;$('#cameraStatus').textContent='Camera is off.';$('#stopCamera').hidden=true;$('#cameraFrame').classList.remove('camera-immersive');document.body.classList.remove('camera-active');if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{});if(screen.orientation?.unlock)screen.orientation.unlock();}
 $('#startCamera').onclick=startCamera;$('#stopCamera').onclick=stopCamera;window.addEventListener('pagehide',stopCamera);
 render(0);
