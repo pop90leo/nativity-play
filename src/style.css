@@ -33,3 +33,32 @@
 
 .character-motion{display:block;width:min(100%,320px);max-height:220px;object-fit:contain;margin:10px auto;border:1px solid #d6b47766;background:#080d11}
 .character-motion[hidden]{display:none!important}
+
+
+/* Immersive full-screen camera experience */
+.camera-frame.camera-immersive,
+.camera-frame:fullscreen{
+ position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;
+ max-width:none!important;margin:0!important;border:0!important;border-radius:0!important;z-index:9999!important;
+ background:#05080b!important;overflow:hidden!important;
+}
+.camera-frame.camera-immersive:not(:fullscreen){position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;z-index:9999!important;}
+.camera-frame.camera-immersive>video:not(#camera),
+.camera-frame.camera-immersive>canvas,
+.camera-frame:fullscreen>video:not(#camera),
+.camera-frame:fullscreen>canvas{width:100%!important;height:100%!important;object-fit:cover!important;}
+.camera-frame.camera-immersive #camera,
+.camera-frame:fullscreen #camera{display:none!important}
+.camera-frame.camera-immersive .camera-overlay,
+.camera-frame:fullscreen .camera-overlay{inset:8%!important}
+.camera-frame.camera-immersive .camera-overlay p,
+.camera-frame:fullscreen .camera-overlay p{bottom:0!important}
+.camera-frame.camera-immersive .character-journey,
+.camera-frame:fullscreen .character-journey{left:4%!important;right:4%!important;bottom:4%!important;max-height:86%!important;padding:18px!important}
+.camera-frame.camera-immersive .character-choice img,
+.camera-frame:fullscreen .character-choice img{height:min(18vh,130px)!important}
+.camera-frame.camera-immersive .camera-close,
+.camera-frame:fullscreen .camera-close{top:max(14px,env(safe-area-inset-top))!important;right:max(14px,env(safe-area-inset-right))!important;z-index:10002!important}
+@media(orientation:portrait){
+ .camera-frame.camera-immersive:after,.camera-frame:fullscreen:after{content:"Please rotate your phone to landscape";position:absolute;z-index:10001;left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 20px;background:#101820eF;border:1px solid #d6b477;color:#f2eadb;text-align:center;font-size:13px;letter-spacing:.04em;pointer-events:none}
+}
