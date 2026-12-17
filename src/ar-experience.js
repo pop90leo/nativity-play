@@ -83,6 +83,8 @@ export async function startNativityAR(container, statusElement) {
   });
 
   const { renderer, scene, camera } = mindar;
+  // Cap rendering resolution on mobile to reduce GPU load and keep tracking responsive.
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   const anchor = mindar.addAnchor(0);
   addNativity2D(anchor);
   anchor.onTargetFound = () => {
