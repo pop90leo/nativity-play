@@ -58,8 +58,26 @@ async function startCamera(){
  frame.classList.add('camera-immersive');
  // Inline viewport sizing is a fallback for iOS in-app browsers that ignore Fullscreen API requests.
  Object.assign(frame.style,{position:'fixed',inset:'0',width:'100vw',height:'100vh',height:'100dvh',minWidth:'100vw',minHeight:'100vh',maxWidth:'none',maxHeight:'none',margin:'0',padding:'0',border:'0',zIndex:'2147483647',overflow:'hidden',background:'#000'});
- // iOS Chrome (CriOS) does not reliably support the Fullscreen/Orientation APIs.
- // Do not await those APIs: on iPhone they can scroll the page and prevent camera startup.
+ // Avoid fullscreen/orientation APIs on iOS browsers. Chrome on iOS uses a
+ // changing visual viewport as browser controls expand/collapse; size the camera
+ // against that viewport instead of the layout viewport to prevent the jump.
+ let viewportHandler=null;
+ if(isIOS&&window.visualViewport){
+   viewportHandler=()=>{
+     const vv=window.visualViewport;
+     frame.style.top=Math.round(vv.offsetTop)+'px';
+     frame.style.left=Math.round(vv.offsetLeft)+'px';
+     frame.style.width=Math.round(vv.width)+'px';
+     frame.style.height=Math.round(vv.height)+'px';
+     frame.querySelectorAll('video:not(#camera),canvas').forEach(el=>{
+       el.style.width='100%';el.style.height='100%';
+     });
+   };
+   viewportHandler();
+   window.visualViewport.addEventListener('resize',viewportHandler);
+   window.visualViewport.addEventListener('scroll',viewportHandler);
+   frame.__nativityViewportHandler=viewportHandler;
+ }
  if(isIOS&&!isChromeIOS&&frame.requestFullscreen){
    try{await frame.requestFullscreen({navigationUI:'hide'});}catch(error){console.info('Using iOS immersive viewport fallback.',error);}
  }
@@ -111,15 +129,14 @@ $('#characterListen')?.addEventListener('click',()=>{
  if(!c||!videoUrl)return;
  const id=new URL(videoUrl).searchParams.get('v');
  if(!id)return;
- // Launch the native YouTube app when installed; fall back to the universal web link.
- window.location.href='youtube://www.youtube.com/watch?v='+id;
- window.setTimeout(()=>{
-   if(!document.hidden)window.location.href='https://youtu.be/'+id;
- },900);
+ // Open the official HTTPS universal link directly from the tap. iOS can
+ // hand this link to the YouTube app when installed; otherwise it opens YouTube
+ // in the browser. Avoid youtube:// plus a timer, which Chrome may block.
+ window.location.assign('https://www.youtube.com/watch?v='+id);
 });
 document.addEventListener('nativity:targetfound',showCharacterPicker);
 document.addEventListener('nativity:targetlost',()=>{clearTimeout(greetingTimer);if(journey)journey.hidden=true;const v=$('#characterMotion');if(v)v.pause();if('speechSynthesis'in window)speechSynthesis.cancel();});
 
-async function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}await stopNativityAR();$('#camera').pause();$('#camera').srcObject=null;$('#camera').hidden=false;$('#camera').removeAttribute('style');$('#cameraFrame').classList.remove('camera-preview-only');$('#cameraStatus').textContent='Camera is off.';$('#stopCamera').hidden=true;$('#cameraFrame').classList.remove('camera-immersive');document.body.classList.remove('camera-active');document.documentElement.classList.remove('ios-chrome-camera');if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{});if(screen.orientation?.unlock)screen.orientation.unlock();if(cameraPlaceholder?.parentNode){cameraPlaceholder.parentNode.insertBefore($('#cameraFrame'),cameraPlaceholder);cameraPlaceholder.remove();cameraPlaceholder=null;}}
+async function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}await stopNativityAR();const frame=$('#cameraFrame');if(frame.__nativityViewportHandler&&window.visualViewport){window.visualViewport.removeEventListener('resize',frame.__nativityViewportHandler);window.visualViewport.removeEventListener('scroll',frame.__nativityViewportHandler);delete frame.__nativityViewportHandler;}$('#camera').pause();$('#camera').srcObject=null;$('#camera').hidden=false;$('#camera').removeAttribute('style');frame.classList.remove('camera-preview-only','camera-immersive');frame.removeAttribute('style');$('#cameraStatus').textContent='Camera is off.';$('#stopCamera').hidden=true;document.body.classList.remove('camera-active');document.documentElement.classList.remove('camera-active','ios-chrome-camera');if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{});if(screen.orientation?.unlock)screen.orientation.unlock();if(cameraPlaceholder?.parentNode){cameraPlaceholder.parentNode.insertBefore(frame,cameraPlaceholder);cameraPlaceholder.remove();cameraPlaceholder=null;}}
 $('#startCamera').onclick=startCamera;$('#stopCamera').onclick=stopCamera;window.addEventListener('pagehide',stopCamera);
 render(0);
