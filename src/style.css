@@ -114,3 +114,7 @@ html.camera-active,html.camera-active body{position:fixed!important;inset:0!impo
 html.camera-active body>*:not(#cameraFrame){display:none!important}
 html.camera-active body>#cameraFrame{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;z-index:2147483647!important}
 html.camera-active body>#cameraFrame>video:not(#camera),html.camera-active body>#cameraFrame>canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important}
+
+/* Keep the raw camera preview visible if AR tracking is unsupported or fails. */
+.camera-frame.camera-preview-only #camera{display:block!important;z-index:1!important}
+.camera-frame.camera-preview-only .camera-overlay{z-index:3!important}
