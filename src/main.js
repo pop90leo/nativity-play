@@ -54,11 +54,17 @@ async function startCamera(){
  frame.classList.add('camera-immersive');
  // Inline viewport sizing is a fallback for iOS in-app browsers that ignore Fullscreen API requests.
  Object.assign(frame.style,{position:'fixed',inset:'0',width:'100vw',height:'100vh',height:'100dvh',minWidth:'100vw',minHeight:'100vh',maxWidth:'none',maxHeight:'none',margin:'0',padding:'0',border:'0',zIndex:'2147483647',overflow:'hidden',background:'#000'});
- // Invoke both browser requests directly from the tap, before awaiting either one.
- const fullscreenRequest=frame.requestFullscreen?frame.requestFullscreen({navigationUI:'hide'}):Promise.resolve();
- const orientationRequest=screen.orientation?.lock?screen.orientation.lock('landscape'):Promise.resolve();
- try{await fullscreenRequest;}catch(error){console.info('Fullscreen is not available; using immersive camera view.',error);}
- try{await orientationRequest;}catch(error){status.textContent='Rotate your phone to landscape for the best full-screen Nativity experience.';}
+ // iOS Chrome (CriOS) does not reliably support the Fullscreen/Orientation APIs.
+ // Do not await those APIs: on iPhone they can scroll the page and prevent camera startup.
+ const ua=navigator.userAgent;
+ const isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const isChromeIOS=/CriOS/i.test(ua);
+ if(isIOS&&!isChromeIOS&&frame.requestFullscreen){
+   try{await frame.requestFullscreen({navigationUI:'hide'});}catch(error){console.info('Using iOS immersive viewport fallback.',error);}
+ }
+ if(!isIOS&&screen.orientation?.lock){
+   try{await screen.orientation.lock('landscape');}catch(error){status.textContent='Rotate your phone to landscape for the best full-screen Nativity experience.';}
+ }
  try{await startNativityAR(frame,status);$('#stopCamera').hidden=false;}
  catch(e){
   console.error('Image tracking could not start:',e);
@@ -88,7 +94,7 @@ magi:{name:'The Three Wise Men',role:'VISITORS FROM THE EAST',ref:'Matthew 2:1â€
 const journey=$('#characterJourney'),picker=$('#journeyPicker'),welcome=$('#journeyWelcome'),story=$('#characterStory');
 let greetingTimer=null,selectedCharacter=null;
 function showCharacterPicker(){if(!journey)return;journey.hidden=false;welcome.hidden=false;picker.hidden=true;story.hidden=true;clearTimeout(greetingTimer);greetingTimer=setTimeout(()=>{welcome.hidden=true;picker.hidden=false;},2800);}
-function openCharacter(key){const c=characterStories[key];if(!c)return;selectedCharacter=key;welcome.hidden=true;picker.hidden=true;story.hidden=false;$('#characterRole').textContent=c.role;$('#characterTitle').textContent=c.name;$('#characterScripture').textContent=c.ref;$('#characterEnglish').textContent=c.en;$('#characterMarathi').textContent=c.mr;const motion=$('#characterMotion');motion.pause();motion.removeAttribute('src');motion.hidden=true;if(key==='mary'){motion.src='https://v3b.fal.media/files/b/0ab5a0fc/LW0ttQCixFKr0kqvhQe1__minimax-h3.mp4';motion.hidden=false;motion.currentTime=0;motion.play().catch(()=>{});}}
+function openCharacter(key){const c=characterStories[key];if(!c)return;selectedCharacter=key;welcome.hidden=true;picker.hidden=true;story.hidden=false;$('#characterRole').textContent=c.role;$('#characterTitle').textContent=c.name;$('#characterScripture').textContent=c.ref;$('#characterEnglish').textContent=c.en;$('#characterMarathi').textContent=c.mr;const motion=$('#characterMotion');motion.pause();motion.removeAttribute('src');motion.hidden=true;}
 document.querySelectorAll('.character-choice').forEach(b=>b.addEventListener('click',()=>openCharacter(b.dataset.character)));
 $('#journeyBack')?.addEventListener('click',()=>{const v=$('#characterMotion');v.pause();story.hidden=true;picker.hidden=false;});
 $('#characterReplay')?.addEventListener('click',()=>{const v=$('#characterMotion');v.pause();story.hidden=true;picker.hidden=false;});
@@ -100,9 +106,15 @@ magi:'https://www.youtube.com/watch?v=rxVv-NMLwwQ'
 };
 $('#characterListen')?.addEventListener('click',()=>{
  const c=characterStories[selectedCharacter];
- if(!c)return;
  const videoUrl=characterVideoLinks[selectedCharacter];
- if(videoUrl){window.location.assign(videoUrl);return;}
+ if(!c||!videoUrl)return;
+ const id=new URL(videoUrl).searchParams.get('v');
+ if(!id)return;
+ // Launch the native YouTube app when installed; fall back to the universal web link.
+ window.location.href='youtube://www.youtube.com/watch?v='+id;
+ window.setTimeout(()=>{
+   if(!document.hidden)window.location.href='https://youtu.be/'+id;
+ },900);
 });
 document.addEventListener('nativity:targetfound',showCharacterPicker);
 document.addEventListener('nativity:targetlost',()=>{clearTimeout(greetingTimer);if(journey)journey.hidden=true;const v=$('#characterMotion');if(v)v.pause();if('speechSynthesis'in window)speechSynthesis.cancel();});
