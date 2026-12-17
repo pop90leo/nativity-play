@@ -49,15 +49,18 @@ async function startCamera(){
  cameraPlaceholder=document.createComment('camera-frame-placeholder');
  frame.parentNode.insertBefore(cameraPlaceholder,frame);
  document.body.appendChild(frame);
+ document.documentElement.classList.add('camera-active');
  document.body.classList.add('camera-active');
  frame.classList.add('camera-immersive');
+ // Inline viewport sizing is a fallback for iOS in-app browsers that ignore Fullscreen API requests.
+ Object.assign(frame.style,{position:'fixed',inset:'0',width:'100vw',height:'100vh',height:'100dvh',minWidth:'100vw',minHeight:'100vh',maxWidth:'none',maxHeight:'none',margin:'0',padding:'0',border:'0',zIndex:'2147483647',overflow:'hidden',background:'#000'});
  // Invoke both browser requests directly from the tap, before awaiting either one.
  const fullscreenRequest=frame.requestFullscreen?frame.requestFullscreen({navigationUI:'hide'}):Promise.resolve();
  const orientationRequest=screen.orientation?.lock?screen.orientation.lock('landscape'):Promise.resolve();
  try{await fullscreenRequest;}catch(error){console.info('Fullscreen is not available; using immersive camera view.',error);}
  try{await orientationRequest;}catch(error){status.textContent='Rotate your phone to landscape for the best full-screen Nativity experience.';}
  try{await startNativityAR(frame,status);$('#stopCamera').hidden=false;}
- catch(e){console.error('Image tracking could not start:',e);try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});$('#camera').srcObject=stream;status.textContent='Camera preview is available, but image tracking could not load. Check that public/targets.mind is in the deployed site.';$('#stopCamera').hidden=false;}catch(cameraError){frame.classList.remove('camera-immersive');document.body.classList.remove('camera-active');if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{});status.textContent=cameraError.name==='NotAllowedError'?'Camera permission was denied. Allow camera access in browser settings and try again.':'Could not start the camera. Check permissions and use the HTTPS website.';}}
+ catch(e){console.error('Image tracking could not start:',e);try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});$('#camera').srcObject=stream;status.textContent='Camera preview is available, but image tracking could not load. Check that public/targets.mind is in the deployed site.';$('#stopCamera').hidden=false;}catch(cameraError){frame.classList.remove('camera-immersive');frame.removeAttribute('style');document.body.classList.remove('camera-active');document.documentElement.classList.remove('camera-active');document.documentElement.classList.remove('camera-active');if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{});status.textContent=cameraError.name==='NotAllowedError'?'Camera permission was denied. Allow camera access in browser settings and try again.':'Could not start the camera. Check permissions and use the HTTPS website.';}}
 }
 
 const characterStories={
