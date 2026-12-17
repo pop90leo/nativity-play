@@ -65,10 +65,10 @@ async function startCamera(){
  if(isIOS&&window.visualViewport){
    viewportHandler=()=>{
      const vv=window.visualViewport;
-     frame.style.top=Math.round(vv.offsetTop)+'px';
-     frame.style.left=Math.round(vv.offsetLeft)+'px';
-     frame.style.width=Math.round(vv.width)+'px';
-     frame.style.height=Math.round(vv.height)+'px';
+     frame.style.setProperty('--ios-camera-top',Math.round(vv.offsetTop)+'px');
+     frame.style.setProperty('--ios-camera-left',Math.round(vv.offsetLeft)+'px');
+     frame.style.setProperty('--ios-camera-width',Math.round(vv.width)+'px');
+     frame.style.setProperty('--ios-camera-height',Math.round(vv.height)+'px');
      frame.querySelectorAll('video:not(#camera),canvas').forEach(el=>{
        el.style.width='100%';el.style.height='100%';
      });
