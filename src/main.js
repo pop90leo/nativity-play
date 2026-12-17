@@ -43,7 +43,15 @@ $('#showMarathi').onchange=()=>$('#marathi').hidden=!$('#showMarathi').checked;
 function speak(){if(!('speechSynthesis'in window)){alert('Speech playback is not supported in this browser.');return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(scenes[current].en);u.lang='en-IN';u.rate=.88;speechSynthesis.speak(u);speaking=true;}
 $('#speak').onclick=speak;$('#begin').onclick=()=>$('#experience').scrollIntoView({behavior:'smooth'});$('#cameraShortcut').onclick=()=>$('#cameraSection').scrollIntoView({behavior:'smooth'});
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('active',x===b));(mode==='camera'?$('#cameraSection'):$('#experience')).scrollIntoView({behavior:'smooth'});});
-async function startCamera(){const status=$('#cameraStatus');if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){status.textContent='Camera access requires HTTPS and a supported browser.';return;}try{await startNativityAR($('#cameraFrame'),status);$('#stopCamera').hidden=false;}catch(e){console.error('Image tracking could not start:',e);try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});$('#camera').srcObject=stream;status.textContent='Camera preview is available, but image tracking could not load. Check that public/targets.mind is in the deployed site.';$('#stopCamera').hidden=false;}catch(cameraError){status.textContent=cameraError.name==='NotAllowedError'?'Camera permission was denied. Allow camera access in browser settings and try again.':'Could not start the camera. Check permissions and use the HTTPS website.';}}}
+async function startCamera(){
+ const status=$('#cameraStatus'),frame=$('#cameraFrame');
+ if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){status.textContent='Camera access requires HTTPS and a supported browser.';return;}
+ frame.classList.add('camera-immersive');
+ if(frame.requestFullscreen){try{await frame.requestFullscreen({navigationUI:'hide'});}catch(error){console.info('Fullscreen is not available; using immersive camera view.',error);}}
+ if(screen.orientation?.lock){try{await screen.orientation.lock('landscape');}catch(error){status.textContent='Rotate your phone to landscape for the best full-screen Nativity experience.';}}
+ try{await startNativityAR(frame,status);$('#stopCamera').hidden=false;}
+ catch(e){console.error('Image tracking could not start:',e);try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});$('#camera').srcObject=stream;status.textContent='Camera preview is available, but image tracking could not load. Check that public/targets.mind is in the deployed site.';$('#stopCamera').hidden=false;}catch(cameraError){frame.classList.remove('camera-immersive');if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{});status.textContent=cameraError.name==='NotAllowedError'?'Camera permission was denied. Allow camera access in browser settings and try again.':'Could not start the camera. Check permissions and use the HTTPS website.';}}
+}
 
 const characterStories={
 mary:{name:'Mary',role:'THE MOTHER OF JESUS',ref:'Luke 1:26–38 · Luke 2:1–7',en:'The angel Gabriel brought Mary a message from God. She trusted God and accepted his word. In Bethlehem, she gave birth to Jesus, wrapped him in cloths and laid him in a manger.',mr:'गब्रीएल देवदूताने मरियेला देवाचा संदेश दिला. तिने देवावर विश्वास ठेवून त्याचे वचन स्वीकारले. बेथलेहेमात तिने येशूला जन्म दिला, त्याला वस्त्रात गुंडाळले आणि गव्हाणीत ठेवले.'},
@@ -58,10 +66,21 @@ function openCharacter(key){const c=characterStories[key];if(!c)return;selectedC
 document.querySelectorAll('.character-choice').forEach(b=>b.addEventListener('click',()=>openCharacter(b.dataset.character)));
 $('#journeyBack')?.addEventListener('click',()=>{const v=$('#characterMotion');v.pause();story.hidden=true;picker.hidden=false;});
 $('#characterReplay')?.addEventListener('click',()=>{const v=$('#characterMotion');v.pause();story.hidden=true;picker.hidden=false;});
-$('#characterListen')?.addEventListener('click',()=>{const c=characterStories[selectedCharacter];if(!c)return;if(selectedCharacter==='mary'){window.open('https://www.youtube.com/watch?v=SkkccknHURs','_blank','noopener,noreferrer');return;}if(!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(c.en);u.lang='en-IN';u.rate=.88;speechSynthesis.speak(u);});
+const characterVideoLinks={
+mary:'https://www.youtube.com/watch?v=SkkccknHURs',
+joseph:'https://www.youtube.com/watch?v=UodtcRLjCzg',
+shepherd:'https://www.youtube.com/watch?v=3Yugdax_Or4',
+magi:'https://www.youtube.com/watch?v=rxVv-NMLwwQ'
+};
+$('#characterListen')?.addEventListener('click',()=>{
+ const c=characterStories[selectedCharacter];
+ if(!c)return;
+ const videoUrl=characterVideoLinks[selectedCharacter];
+ if(videoUrl){window.open(videoUrl,'_blank','noopener,noreferrer');return;}
+});
 document.addEventListener('nativity:targetfound',showCharacterPicker);
 document.addEventListener('nativity:targetlost',()=>{clearTimeout(greetingTimer);if(journey)journey.hidden=true;const v=$('#characterMotion');if(v)v.pause();if('speechSynthesis'in window)speechSynthesis.cancel();});
 
-function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}stopNativityAR();$('#camera').srcObject=null;$('#cameraStatus').textContent='Camera is off.';$('#stopCamera').hidden=true;}
+async function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}await stopNativityAR();$('#camera').srcObject=null;$('#cameraStatus').textContent='Camera is off.';$('#stopCamera').hidden=true;$('#cameraFrame').classList.remove('camera-immersive');if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{});if(screen.orientation?.unlock)screen.orientation.unlock();}
 $('#startCamera').onclick=startCamera;$('#stopCamera').onclick=stopCamera;window.addEventListener('pagehide',stopCamera);
 render(0);
