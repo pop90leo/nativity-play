@@ -146,3 +146,35 @@ html.ios-chrome-camera body.camera-active>#cameraFrame{
  height:var(--ios-camera-height,100dvh)!important;
  min-height:var(--ios-camera-height,100dvh)!important;
 }
+
+
+/* iOS Chrome camera path keeps #cameraFrame inside its original section.
+   Apply visualViewport sizing directly; do not require body.camera-active,
+   which is intentionally omitted to prevent the page jumping to scrollY=0. */
+html.ios-chrome-camera #cameraFrame.camera-immersive{
+ position:fixed!important;
+ top:var(--ios-camera-top,0px)!important;
+ left:var(--ios-camera-left,0px)!important;
+ width:var(--ios-camera-width,100vw)!important;
+ height:var(--ios-camera-height,100dvh)!important;
+ min-width:var(--ios-camera-width,100vw)!important;
+ min-height:var(--ios-camera-height,100dvh)!important;
+ max-width:none!important;max-height:none!important;
+ margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+ z-index:2147483647!important;overflow:hidden!important;background:#000!important;
+}
+html.ios-chrome-camera #cameraFrame.camera-immersive>video:not(#camera),
+html.ios-chrome-camera #cameraFrame.camera-immersive>canvas{
+ position:absolute!important;top:0!important;left:0!important;
+ width:100%!important;height:100%!important;
+ min-width:100%!important;min-height:100%!important;
+ max-width:none!important;max-height:none!important;
+ object-fit:cover!important;margin:0!important;padding:0!important;
+}
+html.ios-chrome-camera #cameraFrame.camera-immersive .camera-overlay{
+ position:absolute!important;inset:6%!important;z-index:5!important;
+}
+html.ios-chrome-camera #cameraFrame.camera-immersive .camera-close{
+ position:fixed!important;top:max(12px,env(safe-area-inset-top))!important;
+ right:max(12px,env(safe-area-inset-right))!important;z-index:2147483647!important;
+}
