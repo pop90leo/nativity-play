@@ -58,7 +58,7 @@ function openCharacter(key){const c=characterStories[key];if(!c)return;selectedC
 document.querySelectorAll('.character-choice').forEach(b=>b.addEventListener('click',()=>openCharacter(b.dataset.character)));
 $('#journeyBack')?.addEventListener('click',()=>{const v=$('#characterMotion');v.pause();story.hidden=true;picker.hidden=false;});
 $('#characterReplay')?.addEventListener('click',()=>{const v=$('#characterMotion');v.pause();story.hidden=true;picker.hidden=false;});
-$('#characterListen')?.addEventListener('click',()=>{const c=characterStories[selectedCharacter];if(!c||!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(c.en);u.lang='en-IN';u.rate=.88;speechSynthesis.speak(u);});
+$('#characterListen')?.addEventListener('click',()=>{const c=characterStories[selectedCharacter];if(!c)return;if(selectedCharacter==='mary'){window.open('https://www.youtube.com/watch?v=SkkccknHURs','_blank','noopener,noreferrer');return;}if(!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(c.en);u.lang='en-IN';u.rate=.88;speechSynthesis.speak(u);});
 document.addEventListener('nativity:targetfound',showCharacterPicker);
 document.addEventListener('nativity:targetlost',()=>{clearTimeout(greetingTimer);if(journey)journey.hidden=true;const v=$('#characterMotion');if(v)v.pause();if('speechSynthesis'in window)speechSynthesis.cancel();});
 
