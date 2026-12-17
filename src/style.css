@@ -136,3 +136,13 @@ html.ios-chrome-camera body.camera-active>#cameraFrame>video:not(#camera),
 html.ios-chrome-camera body.camera-active>#cameraFrame>canvas{
  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;
 }
+
+/* iOS Chrome: use the live visual viewport dimensions rather than 100dvh,
+   which can include the browser chrome and cause the camera to jump/crop. */
+html.ios-chrome-camera body.camera-active>#cameraFrame{
+ top:var(--ios-camera-top,0px)!important;
+ left:var(--ios-camera-left,0px)!important;
+ width:var(--ios-camera-width,100vw)!important;
+ height:var(--ios-camera-height,100dvh)!important;
+ min-height:var(--ios-camera-height,100dvh)!important;
+}
