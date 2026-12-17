@@ -90,7 +90,7 @@ async function startCamera(){
  if(!isIOS&&screen.orientation?.lock){
    try{await screen.orientation.lock('landscape');}catch(error){status.textContent='Rotate your phone to landscape for the best full-screen Nativity experience.';}
  }
- try{await startNativityAR(frame,status);$('#stopCamera').hidden=false;}
+ try{await startNativityAR(frame,status);$('#stopCamera').hidden=false;showCharacterPicker();}
  catch(e){
   console.error('Image tracking could not start:',e);
   try{
@@ -100,6 +100,7 @@ async function startCamera(){
    status.textContent='Camera preview is live, but AR tracking could not start: '+(e.message||'check camera permission and reload the page.');
    $('#stopCamera').hidden=false;
    frame.classList.add('camera-preview-only');
+   showCharacterPicker();
   }catch(cameraError){
    console.error('Camera permission or device error:',cameraError);
    frame.classList.remove('camera-immersive');frame.removeAttribute('style');
@@ -118,7 +119,7 @@ magi:{name:'The Three Wise Men',role:'VISITORS FROM THE EAST',ref:'Matthew 2:1â€
 };
 const journey=$('#characterJourney'),picker=$('#journeyPicker'),welcome=$('#journeyWelcome'),story=$('#characterStory');
 let greetingTimer=null,selectedCharacter=null;
-function showCharacterPicker(){if(!journey)return;journey.hidden=false;welcome.hidden=false;picker.hidden=true;story.hidden=true;clearTimeout(greetingTimer);greetingTimer=setTimeout(()=>{welcome.hidden=true;picker.hidden=false;},2800);}
+function showCharacterPicker(){if(!journey)return;journey.hidden=false;welcome.hidden=true;picker.hidden=false;story.hidden=true;clearTimeout(greetingTimer);}
 function openCharacter(key){const c=characterStories[key];if(!c)return;selectedCharacter=key;welcome.hidden=true;picker.hidden=true;story.hidden=false;$('#characterRole').textContent=c.role;$('#characterTitle').textContent=c.name;$('#characterScripture').textContent=c.ref;$('#characterEnglish').textContent=c.en;$('#characterMarathi').textContent=c.mr;const motion=$('#characterMotion');motion.pause();motion.removeAttribute('src');motion.hidden=true;}
 document.querySelectorAll('.character-choice').forEach(b=>b.addEventListener('click',()=>openCharacter(b.dataset.character)));
 $('#journeyBack')?.addEventListener('click',()=>{const v=$('#characterMotion');v.pause();story.hidden=true;picker.hidden=false;});
@@ -132,22 +133,17 @@ magi:'https://www.youtube.com/watch?v=rxVv-NMLwwQ'
 $('#characterListen')?.addEventListener('click',()=>{
  const videoUrl=characterVideoLinks[selectedCharacter];
  if(!characterStories[selectedCharacter]||!videoUrl)return;
- // Open YouTube from the user's direct tap in a fresh browsing context.
- // This avoids navigating the AR camera page away while it owns the camera,
- // and lets iOS/Android resolve YouTube's HTTPS universal/app link.
- const link=document.createElement('a');
- link.href=videoUrl;
- link.target='_blank';
- link.rel='noopener noreferrer';
- link.referrerPolicy='no-referrer';
- link.style.display='none';
- document.body.appendChild(link);
- link.click();
- link.remove();
+ // Open synchronously from the user's tap so mobile browsers honour the link.
+ const opened=window.open(videoUrl,'_blank');
+ if(!opened){window.location.assign(videoUrl);return;}
  $('#cameraStatus').textContent='Opening the selected story on YouTubeâ€¦';
 });
 document.addEventListener('nativity:targetfound',showCharacterPicker);
-document.addEventListener('nativity:targetlost',()=>{clearTimeout(greetingTimer);if(journey)journey.hidden=true;const v=$('#characterMotion');if(v)v.pause();if('speechSynthesis'in window)speechSynthesis.cancel();});
+document.addEventListener('nativity:targetlost',()=>{
+ // Manual story selection remains available even when image tracking loses the target.
+ const v=$('#characterMotion');if(v)v.pause();
+ if('speechSynthesis'in window)speechSynthesis.cancel();
+});
 
 async function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}await stopNativityAR();const frame=$('#cameraFrame');if(frame.__nativityViewportHandler&&window.visualViewport){window.visualViewport.removeEventListener('resize',frame.__nativityViewportHandler);window.visualViewport.removeEventListener('scroll',frame.__nativityViewportHandler);delete frame.__nativityViewportHandler;}$('#camera').pause();$('#camera').srcObject=null;$('#camera').hidden=false;$('#camera').removeAttribute('style');frame.classList.remove('camera-preview-only','camera-immersive');frame.removeAttribute('style');$('#cameraStatus').textContent='Camera is off.';$('#stopCamera').hidden=true;document.body.classList.remove('camera-active');document.documentElement.classList.remove('camera-active','ios-chrome-camera');if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{});if(screen.orientation?.unlock)screen.orientation.unlock();if(cameraPlaceholder?.parentNode){cameraPlaceholder.parentNode.insertBefore(frame,cameraPlaceholder);cameraPlaceholder.remove();cameraPlaceholder=null;}}
 $('#startCamera').onclick=startCamera;$('#stopCamera').onclick=stopCamera;window.addEventListener('pagehide',stopCamera);
