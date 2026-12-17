@@ -60,7 +60,23 @@ async function startCamera(){
  try{await fullscreenRequest;}catch(error){console.info('Fullscreen is not available; using immersive camera view.',error);}
  try{await orientationRequest;}catch(error){status.textContent='Rotate your phone to landscape for the best full-screen Nativity experience.';}
  try{await startNativityAR(frame,status);$('#stopCamera').hidden=false;}
- catch(e){console.error('Image tracking could not start:',e);try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});$('#camera').srcObject=stream;status.textContent='Camera preview is available, but image tracking could not load. Check that public/targets.mind is in the deployed site.';$('#stopCamera').hidden=false;}catch(cameraError){frame.classList.remove('camera-immersive');frame.removeAttribute('style');document.body.classList.remove('camera-active');document.documentElement.classList.remove('camera-active');document.documentElement.classList.remove('camera-active');if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{});status.textContent=cameraError.name==='NotAllowedError'?'Camera permission was denied. Allow camera access in browser settings and try again.':'Could not start the camera. Check permissions and use the HTTPS website.';}}
+ catch(e){
+  console.error('Image tracking could not start:',e);
+  try{
+   stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});
+   const preview=$('#camera');preview.srcObject=stream;preview.hidden=false;preview.style.cssText='display:block!important;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1';
+   await preview.play();
+   status.textContent='Camera preview is live, but AR tracking could not start: '+(e.message||'check camera permission and reload the page.');
+   $('#stopCamera').hidden=false;
+   frame.classList.add('camera-preview-only');
+  }catch(cameraError){
+   console.error('Camera permission or device error:',cameraError);
+   frame.classList.remove('camera-immersive');frame.removeAttribute('style');
+   document.body.classList.remove('camera-active');document.documentElement.classList.remove('camera-active');
+   if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{});
+   status.textContent=cameraError.name==='NotAllowedError'?'Camera permission is blocked. In Chrome, open Site settings → Camera → Allow, then reload.':cameraError.name==='NotFoundError'?'No camera was found on this device.':'Camera could not start: '+(cameraError.message||cameraError.name)+'. Check site permissions and close other apps using the camera.';
+  }
+ }
 }
 
 const characterStories={
@@ -91,6 +107,6 @@ $('#characterListen')?.addEventListener('click',()=>{
 document.addEventListener('nativity:targetfound',showCharacterPicker);
 document.addEventListener('nativity:targetlost',()=>{clearTimeout(greetingTimer);if(journey)journey.hidden=true;const v=$('#characterMotion');if(v)v.pause();if('speechSynthesis'in window)speechSynthesis.cancel();});
 
-async function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}await stopNativityAR();$('#camera').srcObject=null;$('#cameraStatus').textContent='Camera is off.';$('#stopCamera').hidden=true;$('#cameraFrame').classList.remove('camera-immersive');document.body.classList.remove('camera-active');if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{});if(screen.orientation?.unlock)screen.orientation.unlock();if(cameraPlaceholder?.parentNode){cameraPlaceholder.parentNode.insertBefore($('#cameraFrame'),cameraPlaceholder);cameraPlaceholder.remove();cameraPlaceholder=null;}}
+async function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}await stopNativityAR();$('#camera').pause();$('#camera').srcObject=null;$('#camera').hidden=false;$('#camera').removeAttribute('style');$('#cameraFrame').classList.remove('camera-preview-only');$('#cameraStatus').textContent='Camera is off.';$('#stopCamera').hidden=true;$('#cameraFrame').classList.remove('camera-immersive');document.body.classList.remove('camera-active');if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{});if(screen.orientation?.unlock)screen.orientation.unlock();if(cameraPlaceholder?.parentNode){cameraPlaceholder.parentNode.insertBefore($('#cameraFrame'),cameraPlaceholder);cameraPlaceholder.remove();cameraPlaceholder=null;}}
 $('#startCamera').onclick=startCamera;$('#stopCamera').onclick=stopCamera;window.addEventListener('pagehide',stopCamera);
 render(0);
