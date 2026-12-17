@@ -58,7 +58,8 @@ function openCharacter(key){const c=characterStories[key];if(!c)return;selectedC
 const characterVideoLinks={
 mary:'https://www.youtube.com/watch?v=SkkccknHURs',
 joseph:'https://www.youtube.com/watch?v=UodtcRLjCzg',
-shepherd:'https://www.youtube.com/watch?v=3Yugdax_Or4'
+shepherd:'https://www.youtube.com/watch?v=3Yugdax_Or4',
+magi:'https://www.youtube.com/watch?v=rxVv-NMLwwQ'
 };
 document.querySelectorAll('.character-choice').forEach(b=>b.addEventListener('click',()=>{
  const key=b.dataset.character;
