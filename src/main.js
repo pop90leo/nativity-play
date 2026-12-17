@@ -10,7 +10,7 @@ const scenes = [
  {time:'04:15',title:'The Visitors from the East',ref:'Matthew 2:1–12',en:'Later, wise men from the East came to Jerusalem seeking the child. The star led them to the house. They saw the child with Mary, bowed down and worshipped him, and offered gifts of gold, frankincense and myrrh.',mr:'नंतर पूर्वेकडून ज्ञानी लोक यरुशलेमास आले. ताऱ्याने त्यांना घरापर्यंत मार्ग दाखविला. त्यांनी बालकाला मरियेबरोबर पाहिले, नमन करून त्याची उपासना केली आणि सोने, ऊद व गंधरस या भेटी अर्पण केल्या.',visual:'magi',tag:'THE STAR LED THEM'},
  {time:'05:15',title:'The Light of the World',ref:'Isaiah 9:6 · John 8:12',en:'A child has been born to us. A Son has been given to us. Jesus said, “I am the light of the world.” May his light shine in every heart, every home and our church. The Light has come.',mr:'आपल्यासाठी एक बालक जन्मला आहे; आपल्याला एक पुत्र दिला आहे. येशू म्हणाला, “मी जगाचा प्रकाश आहे.” त्याचा प्रकाश प्रत्येक हृदयात, प्रत्येक घरात आणि आपल्या मंडळीत प्रकाशू दे. प्रकाश आला आहे.',visual:'finale',tag:'THE LIGHT HAS COME'}
 ];
-let current=0, mode='story', stream=null, speaking=false;
+let current=0, mode='story', stream=null, speaking=false, cameraPlaceholder=null;
 const app=document.querySelector('#app');
 app.innerHTML=`
 <header class="topbar"><a class="brand" href="#"><span class="brand-mark">✦</span><span>AMBROLI <i>MARATHI CHURCH</i></span></a><span class="edition">CHRISTMAS EXPERIENCE · MUMBAI</span></header>
@@ -46,6 +46,9 @@ document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.datase
 async function startCamera(){
  const status=$('#cameraStatus'),frame=$('#cameraFrame');
  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){status.textContent='Camera access requires HTTPS and a supported browser.';return;}
+ cameraPlaceholder=document.createComment('camera-frame-placeholder');
+ frame.parentNode.insertBefore(cameraPlaceholder,frame);
+ document.body.appendChild(frame);
  document.body.classList.add('camera-active');
  frame.classList.add('camera-immersive');
  // Invoke both browser requests directly from the tap, before awaiting either one.
@@ -80,11 +83,11 @@ $('#characterListen')?.addEventListener('click',()=>{
  const c=characterStories[selectedCharacter];
  if(!c)return;
  const videoUrl=characterVideoLinks[selectedCharacter];
- if(videoUrl){window.open(videoUrl,'_blank','noopener,noreferrer');return;}
+ if(videoUrl){window.location.assign(videoUrl);return;}
 });
 document.addEventListener('nativity:targetfound',showCharacterPicker);
 document.addEventListener('nativity:targetlost',()=>{clearTimeout(greetingTimer);if(journey)journey.hidden=true;const v=$('#characterMotion');if(v)v.pause();if('speechSynthesis'in window)speechSynthesis.cancel();});
 
-async function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}await stopNativityAR();$('#camera').srcObject=null;$('#cameraStatus').textContent='Camera is off.';$('#stopCamera').hidden=true;$('#cameraFrame').classList.remove('camera-immersive');document.body.classList.remove('camera-active');if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{});if(screen.orientation?.unlock)screen.orientation.unlock();}
+async function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}await stopNativityAR();$('#camera').srcObject=null;$('#cameraStatus').textContent='Camera is off.';$('#stopCamera').hidden=true;$('#cameraFrame').classList.remove('camera-immersive');document.body.classList.remove('camera-active');if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{});if(screen.orientation?.unlock)screen.orientation.unlock();if(cameraPlaceholder?.parentNode){cameraPlaceholder.parentNode.insertBefore($('#cameraFrame'),cameraPlaceholder);cameraPlaceholder.remove();cameraPlaceholder=null;}}
 $('#startCamera').onclick=startCamera;$('#stopCamera').onclick=stopCamera;window.addEventListener('pagehide',stopCamera);
 render(0);
