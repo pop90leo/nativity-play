@@ -55,7 +55,17 @@ const journey=$('#characterJourney'),picker=$('#journeyPicker'),welcome=$('#jour
 let greetingTimer=null,selectedCharacter=null;
 function showCharacterPicker(){if(!journey)return;journey.hidden=false;welcome.hidden=false;picker.hidden=true;story.hidden=true;clearTimeout(greetingTimer);greetingTimer=setTimeout(()=>{welcome.hidden=true;picker.hidden=false;},2800);}
 function openCharacter(key){const c=characterStories[key];if(!c)return;selectedCharacter=key;welcome.hidden=true;picker.hidden=true;story.hidden=false;$('#characterRole').textContent=c.role;$('#characterTitle').textContent=c.name;$('#characterScripture').textContent=c.ref;$('#characterEnglish').textContent=c.en;$('#characterMarathi').textContent=c.mr;const motion=$('#characterMotion');motion.pause();motion.src='/nativity-play/characters/animations/'+key+'.mp4';motion.hidden=false;motion.muted=false;motion.currentTime=0;const playPromise=motion.play();if(playPromise)playPromise.catch(()=>{motion.controls=true;$('#characterEnglish').textContent='Tap play on the video to hear this story.';});}
-document.querySelectorAll('.character-choice').forEach(b=>b.addEventListener('click',()=>openCharacter(b.dataset.character)));
+const characterVideoLinks={
+mary:'https://www.youtube.com/watch?v=SkkccknHURs',
+joseph:'https://www.youtube.com/watch?v=UodtcRLjCzg',
+shepherd:'https://www.youtube.com/watch?v=3Yugdax_Or4'
+};
+document.querySelectorAll('.character-choice').forEach(b=>b.addEventListener('click',()=>{
+ const key=b.dataset.character;
+ const videoUrl=characterVideoLinks[key];
+ if(videoUrl){window.open(videoUrl,'_blank','noopener,noreferrer');return;}
+ openCharacter(key);
+}));
 $('#journeyBack')?.addEventListener('click',()=>{const v=$('#characterMotion');v.pause();v.removeAttribute('src');v.load();story.hidden=true;picker.hidden=false;});
 $('#characterReplay')?.addEventListener('click',()=>{const v=$('#characterMotion');v.pause();v.removeAttribute('src');v.load();story.hidden=true;picker.hidden=false;});
 $('#characterListen')?.addEventListener('click',()=>{const v=$('#characterMotion');if(!v||!selectedCharacter)return;v.currentTime=0;v.muted=false;v.play().catch(()=>{v.controls=true;});});
