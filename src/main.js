@@ -13,6 +13,7 @@ const scenes = [
 let current=0, mode='story', stream=null, speaking=false, cameraPlaceholder=null, currentLanguage='en';
 const app=document.querySelector('#app');
 app.innerHTML=`
+<div class="language-gate" id="languageGate"><div class="language-gate-card"><p class="eyebrow">AMBROLI MARATHI CHURCH</p><h1>Choose your language</h1><p>Select a language to begin the Nativity experience.</p><div class="language-gate-options"><button data-start-language="en">English</button><button data-start-language="mr">मराठी</button><button data-start-language="hi">हिन्दी</button></div></div></div>
 <header class="topbar"><a class="brand" href="#"><span class="brand-mark">✦</span><span>AMBROLI <i>MARATHI CHURCH</i></span></a><label class="language-picker" for="siteLanguage"><span>LANGUAGE</span><select id="siteLanguage" aria-label="Choose language"><option value="en">English</option><option value="mr">मराठी</option><option value="hi">हिन्दी</option></select></label><span class="edition">CHRISTMAS EXPERIENCE · MUMBAI</span></header>
 <main>
 <section class="hero" id="home"><div class="hero-art"><div class="halo"></div><div class="starfield">✦</div><div class="horizon"></div><div class="silhouette"><span class="manger-glow"></span></div><div class="hero-caption">BETHLEHEM · A NIGHT OF HOPE</div></div>
