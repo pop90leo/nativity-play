@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nativity Marathi Dubbing Studio</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#111827;color:#f9fafb;font:16px/1.6 system-ui,-apple-system,sans-serif}
+main{max-width:880px;margin:0 auto;padding:48px 22px}.eyebrow{color:#fbbf24;text-transform:uppercase;letter-spacing:.14em;font-size:12px;font-weight:700}
+h1{font-size:clamp(32px,6vw,54px);line-height:1.05;margin:12px 0}p{color:#cbd5e1}.panel{background:#1f2937;border:1px solid #374151;border-radius:18px;padding:22px;margin:22px 0}
+a{color:#fbbf24}.steps{padding-left:22px}.steps li{margin:9px 0}.button{display:inline-block;background:#fbbf24;color:#111827;text-decoration:none;padding:12px 18px;border-radius:10px;font-weight:700;margin:8px 8px 0 0}
+.note{font-size:14px;color:#fca5a5}
+</style>
+</head>
+<body><main>
+<div class="eyebrow">Ambroli Church · Nativity Project</div>
+<h1>Marathi Dubbing Studio</h1>
+<p>A local-first Mac application to prepare first-person Marathi versions of Mary, Joseph, the Shepherds and the Three Wise Men videos.</p>
+<section class="panel">
+<h2>Run it on your Mac</h2>
+<ol class="steps">
+<li>Download or clone the <a href="https://github.com/pop90leo/nativity-play">Nativity repository</a>.</li>
+<li>Open Terminal and enter <code>marathi-dubbing-studio</code>.</li>
+<li>Run <code>bash launch-mac.sh</code> (Python 3.11 and FFmpeg must be installed).</li>
+<li>Open the local Streamlit address shown in Terminal, upload the four English videos, transcribe, translate, review and export.</li>
+</ol>
+<a class="button" href="https://github.com/pop90leo/nativity-play/tree/main/marathi-dubbing-studio">Open source folder</a>
+<a class="button" href="https://github.com/pop90leo/nativity-play/blob/main/marathi-dubbing-studio/README.md">Setup guide</a>
+</section>
+<section class="panel">
+<h2>What is included</h2>
+<ul><li>Local English speech transcription</li><li>Local English-to-Marathi translation draft</li><li>Marathi dialogue editor with timestamps</li><li>Local Piper speech generation integration</li><li>MP4 and SRT export</li></ul>
+<p class="note">Production caveat: the Marathi Piper voice model must be installed and tested. The current exporter replaces the original audio; it does not yet isolate background music from English dialogue. Review all translations and audio before public playback.</p>
+</section>
+<p>Existing AR website files and deployment workflow have not been edited. This is a separate folder and the Python app runs locally; GitHub Pages only hosts this information page and source files.</p>
+</main></body></html>
