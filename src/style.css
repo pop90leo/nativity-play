@@ -178,3 +178,10 @@ html.ios-chrome-camera #cameraFrame.camera-immersive .camera-close{
  position:fixed!important;top:max(12px,env(safe-area-inset-top))!important;
  right:max(12px,env(safe-area-inset-right))!important;z-index:2147483647!important;
 }
+
+
+/* Three-language Nativity selector */
+.language-picker{display:flex;align-items:center;gap:9px;margin-left:auto;margin-right:18px;color:var(--muted,#c7b99f);font:600 10px/1 'DM Sans',sans-serif;letter-spacing:.14em}
+.language-picker select{appearance:none;-webkit-appearance:none;border:1px solid rgba(220,190,130,.38);border-radius:999px;background:rgba(18,25,31,.88);color:#f5ead6;padding:10px 30px 10px 13px;font:600 13px 'DM Sans',sans-serif;cursor:pointer}
+.language-picker select:focus-visible{outline:2px solid #d7b36b;outline-offset:3px}
+@media(max-width:640px){.language-picker{margin-right:0;gap:5px}.language-picker>span{display:none}.language-picker select{padding:8px 24px 8px 10px;font-size:12px}.topbar{gap:8px;flex-wrap:wrap}}
