@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import os
 import re
 import shutil
@@ -16,7 +15,6 @@ WORKSPACE = Path(os.environ.get("NATIVITY_DUB_WORKSPACE", APP_DIR / "workspace")
 WORKSPACE.mkdir(parents=True, exist_ok=True)
 
 CHARACTERS = ["Mary", "Joseph", "Shepherds", "Three Wise Men"]
-DEFAULT_MODEL = "base"
 NLLB_MODEL = "facebook/nllb-200-distilled-600M"
 
 
@@ -38,7 +36,6 @@ def safe_name(name: str) -> str:
 @st.cache_resource(show_spinner=False)
 def load_asr(model_size: str):
     from faster_whisper import WhisperModel
-    # CPU/int8 is the most conservative option for an 8 GB Apple Silicon Mac.
     return WhisperModel(model_size, device="cpu", compute_type="int8")
 
 
@@ -129,8 +126,6 @@ def build_narration(rows: list[dict], out_wav: Path, model_path: Path, config_pa
         if not clips:
             raise ValueError("No Marathi lines to synthesize. Translate or enter Marathi text first.")
 
-        # Place each spoken line at its original English start time. Small clips are
-        # padded into a single timeline; overlaps are mixed rather than concatenated.
         inputs = []
         filters = []
         for i, (start, wav) in enumerate(clips):
@@ -139,8 +134,7 @@ def build_narration(rows: list[dict], out_wav: Path, model_path: Path, config_pa
             filters.append(f"[{i}:a]adelay={delay_ms}|{delay_ms}[a{i}]")
         labels = "".join(f"[a{i}]" for i in range(len(clips)))
         filters.append(f"{labels}amix=inputs={len(clips)}:duration=longest:normalize=0,alimiter=limit=0.95[out]")
-        cmd = ["ffmpeg", "-y"]
-        cmd += inputs
+        cmd = ["ffmpeg", "-y"] + inputs
         cmd += ["-filter_complex", ";".join(filters), "-map", "[out]", "-ar", "44100", str(out_wav)]
         run_cmd(cmd)
     finally:
@@ -149,12 +143,12 @@ def build_narration(rows: list[dict], out_wav: Path, model_path: Path, config_pa
 
 def mux_video(video: Path, narration: Path, output: Path):
     require_binary("ffmpeg")
-    # The original audio is replaced to avoid English dialogue leaking through.
+    # Replace the English dialogue track; pad the Marathi track to the picture duration.
     run_cmd([
         "ffmpeg", "-y", "-i", str(video), "-i", str(narration),
         "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy",
-        "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart",
-        str(output)
+        "-af", "apad", "-c:a", "aac", "-b:a", "192k", "-shortest",
+        "-movflags", "+faststart", str(output)
     ])
 
 
