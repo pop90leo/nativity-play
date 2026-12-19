@@ -125,10 +125,10 @@ document.querySelectorAll('.character-choice').forEach(b=>b.addEventListener('cl
 $('#journeyBack')?.addEventListener('click',()=>{const v=$('#characterMotion');v.pause();story.hidden=true;picker.hidden=false;});
 $('#characterReplay')?.addEventListener('click',()=>{const v=$('#characterMotion');v.pause();story.hidden=true;picker.hidden=false;});
 const characterVideoLinks={
-mary:{en:'https://www.youtube.com/watch?v=SkkccknHURs',mr:'',hi:''},
-joseph:{en:'https://www.youtube.com/watch?v=UodtcRLjCzg',mr:'',hi:''},
-shepherd:{en:'https://www.youtube.com/watch?v=3Yugdax_Or4',mr:'',hi:''},
-magi:{en:'https://www.youtube.com/watch?v=rxVv-NMLwwQ',mr:'',hi:''}
+mary:{en:'https://youtu.be/SkkccknHURs',mr:'https://youtu.be/EtOH-enAySI',hi:'https://youtu.be/IKfDPJstu0Q'},
+joseph:{en:'https://youtu.be/UodtcRLjCzg',mr:'https://youtu.be/kFRnIuc36QM',hi:'https://youtu.be/uepCDZoCdpw'},
+shepherd:{en:'https://youtu.be/3Yugdax_Or4',mr:'https://youtu.be/giNqkik1QAg',hi:'https://youtu.be/r4FsFRG5M8U'},
+magi:{en:'https://youtu.be/rxVv-NMLwwQ',mr:'https://youtu.be/ohDRtJfw-Xg',hi:'https://youtu.be/PUeGxzbMg9I'}
 };
 $('#characterListen')?.addEventListener('click',()=>{
  const videoUrl=characterVideoLinks[selectedCharacter]?.[currentLanguage];
