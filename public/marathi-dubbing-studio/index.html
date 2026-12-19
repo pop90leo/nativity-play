@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nativity Marathi Dubbing Studio</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,-apple-system,sans-serif;background:#10131b;color:#f4f5f8}
+body{margin:0;background:radial-gradient(circle at 85% 0,#29334d 0,transparent 38%),#10131b}
+main{max-width:980px;margin:auto;padding:42px 22px 70px}
+header{margin-bottom:28px}.eyebrow{color:#a8b9ed;text-transform:uppercase;letter-spacing:.14em;font-size:12px;font-weight:700}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.05;margin:12px 0}
+.sub{color:#bac2d3;max-width:680px;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:24px 0}
+.card{background:#1a2030;border:1px solid #30394e;border-radius:16px;padding:20px}
+.card h2{font-size:18px;margin:0 0 9px}.card p{color:#bac2d3;line-height:1.5;font-size:14px}
+a.btn{display:inline-block;color:#10131b;background:#dbe5ff;padding:11px 15px;border-radius:9px;text-decoration:none;font-weight:700;margin:4px 6px 4px 0}
+a.secondary{background:#303b54;color:#f4f5f8}
+.steps{counter-reset:s;display:grid;gap:10px}.step{background:#1a2030;border:1px solid #30394e;padding:14px 16px;border-radius:12px;color:#dce2ef}.step:before{counter-increment:s;content:counter(s) ". ";font-weight:800;color:#a8b9ed}
+.notice{border-left:3px solid #e6bd72;background:#292519;padding:14px 16px;border-radius:8px;color:#f4dfb5;line-height:1.5}
+footer{margin-top:30px;color:#8994aa;font-size:12px}
+</style></head>
+<body><main>
+<header><div class="eyebrow">Ambroli Marathi Church · Production workspace</div>
+<h1>Nativity Marathi<br>Dubbing Studio</h1>
+<p class="sub">A focused workspace for preparing and reviewing the Marathi versions of Mary, Joseph, the Shepherds and the Three Wise Men stories. The existing AR experience remains separate.</p>
+<a class="btn" href="https://github.com/pop90leo/nativity-play/tree/main/marathi-dubbing-studio">Open dubbing app source</a>
+<a class="btn secondary" href="https://github.com/pop90leo/nativity-play/tree/main">Open Nativity repository</a>
+</header>
+<section class="grid">
+<article class="card"><h2>🎬 Dubbing workstation</h2><p>Run the local Mac application to upload source clips, transcribe English, draft Marathi, edit dialogue and export MP4/SRT.</p><a class="btn" href="https://github.com/pop90leo/nativity-play/tree/main/marathi-dubbing-studio#mac-setup-apple-silicon">Setup instructions</a></article>
+<article class="card"><h2>🛠 Development agent playbook</h2><p>Development tasks, acceptance criteria and rules to protect the existing AR website.</p><a class="btn secondary" href="https://github.com/pop90leo/nativity-play/blob/main/marathi-dubbing-studio/agents/DEVELOPMENT_AGENT.md">Open playbook</a></article>
+<article class="card"><h2>🎧 Audio QA agent playbook</h2><p>Checks for timing, clipping, silence, loudness, speech clarity and source-to-dub alignment.</p><a class="btn secondary" href="https://github.com/pop90leo/nativity-play/blob/main/marathi-dubbing-studio/agents/AUDIO_QA_AGENT.md">Open playbook</a></article>
+</section>
+<h2>Fast production sequence</h2><div class="steps">
+<div class="step">Upload the English video in this ChatGPT conversation, one character at a time.</div>
+<div class="step">I will inspect it and prepare the transcript/translation assets for the exact character folder in the repository when file transfer is supported.</div>
+<div class="step">Run the dubbing workstation to generate the Marathi voice and final MP4.</div>
+<div class="step">Listen to the full result and review the subtitles. The QA checklist must pass.</div>
+<div class="step">Only after your approval should the Marathi MP4 be treated as final.</div>
+</div>
+<p class="notice"><strong>Important:</strong> This GitHub Pages site is a public dashboard, not a video-processing server. Do not upload private or sensitive footage here. GitHub Pages cannot run Python/FFmpeg or accept large video uploads. Use the local workstation for video processing; upload source videos to this ChatGPT conversation when you want me to inspect or prepare their dialogue.</p>
+<footer>Separate dashboard · No changes to the Nativity AR site's application code. Production files are not hosted on this page.</footer>
+</main></body></html>
