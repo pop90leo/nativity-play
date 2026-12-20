@@ -32,17 +32,17 @@ function addNativity2D(anchor) {
   const group = new THREE.Group();
   anchor.group.add(group);
 
-  // Fixed Ambroli display: only Mary and Joseph are overlaid.
-  // The physical manger remains visible in the camera view.
-  addSprite(group, '/nativity-play/characters/mary_baby_manger.webp', -0.17, 0.10, 0.42, 2);
-  addSprite(group, '/nativity-play/characters/joseph.webp', 0.19, 0.12, 0.34, 3);
+  // Fixed Ambroli display: keep the AR figures compact and seated over
+  // their corresponding physical positions, leaving the real manger visible.
+  addSprite(group, '/nativity-play/characters/mary_baby_manger.webp', -0.14, 0.02, 0.29, 2);
+  addSprite(group, '/nativity-play/characters/joseph.webp', 0.16, 0.04, 0.24, 3);
 
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({
     map: makeGlowTexture(), transparent: true, depthTest: false,
-    depthWrite: false, opacity: 0.24
+    depthWrite: false, opacity: 0.16
   }));
-  glow.position.set(0.01, 0.18, 0.18);
-  glow.scale.set(0.58, 0.58, 1);
+  glow.position.set(0.01, 0.08, 0.18);
+  glow.scale.set(0.40, 0.40, 1);
   glow.renderOrder = 1;
   group.add(glow);
   return group;
