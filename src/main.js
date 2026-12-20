@@ -120,9 +120,7 @@ async function startCamera(){
  if(isIOS&&!isChromeIOS&&frame.requestFullscreen){
    try{await frame.requestFullscreen({navigationUI:'hide'});}catch(error){console.info('Using iOS immersive viewport fallback.',error);}
  }
- if(!isIOS&&screen.orientation?.lock){
-   try{await screen.orientation.lock('landscape');}catch(error){status.textContent='Rotate your phone to landscape for the best full-screen Nativity experience.';}
- }
+ // Keep the camera in the device's current orientation (portrait is supported).
  try{await startNativityAR(frame,status);$('#stopCamera').hidden=false;showCharacterPicker();}
  catch(e){
   console.error('Image tracking could not start:',e);
