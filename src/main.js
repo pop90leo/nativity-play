@@ -168,10 +168,9 @@ $('#characterListen')?.addEventListener('click',()=>{
  const videoUrl=characterVideoLinks[selectedCharacter]?.[currentLanguage];
  if(!characterStories[selectedCharacter])return;
  if(!videoUrl){$('#cameraStatus').textContent=currentLanguage==='mr'?'या पात्रासाठी स्वतंत्र व्हिडिओ उपलब्ध नाही.':'इस पात्र के लिए अलग वीडियो उपलब्ध नहीं है।';return;}
- // Open synchronously from the user's tap so mobile browsers honour the link.
- const opened=window.open(videoUrl,'_blank');
- if(!opened){window.location.assign(videoUrl);return;}
- $('#cameraStatus').textContent=currentLanguage==='mr'?'YouTube वर निवडलेली कथा उघडत आहे…':currentLanguage==='hi'?'YouTube पर चुनी हुई कहानी खुल रही है…':'Opening the selected story on YouTube…';
+ // Navigate directly from the user's tap. This avoids popup blockers on iPhone
+ // and lets iOS hand the YouTube URL to the YouTube app when available.
+ window.location.href=videoUrl;
 });
 document.addEventListener('nativity:targetfound',showCharacterPicker);
 document.addEventListener('nativity:targetlost',()=>{
