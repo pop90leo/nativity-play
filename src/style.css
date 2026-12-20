@@ -60,9 +60,7 @@
 .camera-frame:fullscreen .character-choice img{height:min(18vh,130px)!important}
 .camera-frame.camera-immersive .camera-close,
 .camera-frame:fullscreen .camera-close{top:max(14px,env(safe-area-inset-top))!important;right:max(14px,env(safe-area-inset-right))!important;z-index:10002!important}
-@media(orientation:portrait){
- .camera-frame.camera-immersive:after,.camera-frame:fullscreen:after{content:"Please rotate your phone to landscape";position:absolute;z-index:10001;left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 20px;background:#101820eF;border:1px solid #d6b477;color:#f2eadb;text-align:center;font-size:13px;letter-spacing:.04em;pointer-events:none}
-}
+/* Portrait camera is the intended layout for the two-figure Nativity display. */
 
 /* Hard-lock the AR viewport to the entire visible screen while the camera is active. */
 html,body{min-height:100%}
