@@ -32,26 +32,19 @@ function addNativity2D(anchor) {
   const group = new THREE.Group();
   anchor.group.add(group);
 
-  // These are transparent 2D character illustrations, not 3D meshes.
-  // Keep the composite of Mary, the infant and manger as the central focal point.
-  addSprite(group, '/nativity-play/characters/mary_baby_manger.webp', -0.10, 0.18, 0.50, 2);
-  addSprite(group, '/nativity-play/characters/joseph.webp', 0.12, 0.10, 0.25, 3);
-  addSprite(group, '/nativity-play/characters/shepherd.webp', -0.31, 0.08, 0.22, 4);
-  addSprite(group, '/nativity-play/characters/magi.webp', 0.34, 0.08, 0.22, 5);
+  // Fixed Ambroli display: only Mary and Joseph are overlaid.
+  // The physical manger remains visible in the camera view.
+  addSprite(group, '/nativity-play/characters/mary_baby_manger.webp', -0.17, 0.10, 0.42, 2);
+  addSprite(group, '/nativity-play/characters/joseph.webp', 0.19, 0.12, 0.34, 3);
 
-  // A soft, flat glow behind the figures helps the cut-outs sit naturally in the stable.
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: makeGlowTexture(),
-    transparent: true,
-    depthTest: false,
-    depthWrite: false,
-    opacity: 0.38
+    map: makeGlowTexture(), transparent: true, depthTest: false,
+    depthWrite: false, opacity: 0.24
   }));
-  glow.position.set(0.02, 0.20, 0.18);
-  glow.scale.set(0.62, 0.62, 1);
+  glow.position.set(0.01, 0.18, 0.18);
+  glow.scale.set(0.58, 0.58, 1);
   glow.renderOrder = 1;
   group.add(glow);
-
   return group;
 }
 
@@ -88,7 +81,8 @@ export async function startNativityAR(container, statusElement) {
   // Cap rendering resolution on mobile to reduce GPU load and keep tracking responsive.
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   const anchor = mindar.addAnchor(0);
-  addNativity2D(anchor);
+  const nativityGroup = addNativity2D(anchor);
+  const motionClock = new THREE.Clock();
   anchor.onTargetFound = () => {
     if (statusElement) statusElement.textContent = 'Nativity image detected — meet the characters.';
     document.dispatchEvent(new Event('nativity:targetfound'));
@@ -127,7 +121,12 @@ export async function startNativityAR(container, statusElement) {
       resizeObserver.observe(container);
     }
     resizeAR();
-    renderer.setAnimationLoop(() => renderer.render(scene, camera));
+    renderer.setAnimationLoop(() => {
+      const t = motionClock.getElapsedTime();
+      nativityGroup.position.y = Math.sin(t * 1.1) * 0.006;
+      nativityGroup.rotation.z = Math.sin(t * 0.55) * 0.004;
+      renderer.render(scene, camera);
+    });
     animationStarted = true;
     if (statusElement) statusElement.textContent = 'Camera is live. Looking for the Nativity image…';
     return true;
