@@ -154,8 +154,8 @@ let greetingTimer=null,selectedCharacter=null;
 function showCharacterPicker(){if(!journey)return;journey.hidden=false;welcome.hidden=true;picker.hidden=false;story.hidden=true;clearTimeout(greetingTimer);}
 function openCharacter(key){const c=characterStories[key];if(!c)return;selectedCharacter=key;welcome.hidden=true;picker.hidden=true;story.hidden=false;const localizedRoles={baby:{mr:'जगाचा तारणारा',hi:'जगत का उद्धारकर्ता'},mary:{mr:'येशूची माता',hi:'यीशु की माता'},joseph:{mr:'येशूचे पालनकर्ता',hi:'यीशु के संरक्षक'},shepherd:{mr:'सुवार्तेचा साक्षीदार',hi:'शुभ समाचार का साक्षी'},magi:{mr:'पूर्वेकडून आलेले पाहुणे',hi:'पूरब से आए अतिथि'}};const localizedNames={baby:{mr:'बाळ येशू',hi:'बालक यीशु'},mary:{mr:'मरिया',hi:'मरियम'},joseph:{mr:'योसेफ',hi:'यूसुफ'},shepherd:{mr:'मेंढपाळ',hi:'चरवाहे'},magi:{mr:'तीन ज्ञानी पुरुष',hi:'तीन ज्योतिषी'}};$('#characterRole').textContent=currentLanguage==='en'?c.role:localizedRoles[key][currentLanguage];$('#characterTitle').textContent=currentLanguage==='en'?c.name:localizedNames[key][currentLanguage];$('#characterScripture').textContent=c.ref;$('#characterEnglish').textContent=c[currentLanguage]||c.en;$('#characterEnglish').lang=currentLanguage;$('#characterMarathi').hidden=true;const selectedVideo=characterVideoLinks[key]?.[currentLanguage];$('#characterListen').disabled=!selectedVideo;$('#characterListen').textContent=selectedVideo?uiText[currentLanguage].watch:(currentLanguage==='mr'?'या पात्राचा व्हिडिओ उपलब्ध नाही':currentLanguage==='hi'?'इस पात्र का वीडियो उपलब्ध नहीं है':'Video not available for this character yet');const motion=$('#characterMotion');motion.removeAttribute('src');motion.hidden=true;}
 document.querySelectorAll('.character-choice').forEach(b=>b.addEventListener('click',()=>openCharacter(b.dataset.character)));
-$('#journeyBack')?.addEventListener('click',()=>{const v=$('#characterMotion');v.removeAttribute('src');v.hidden=true;story.hidden=true;picker.hidden=false;});
-$('#characterReplay')?.addEventListener('click',()=>{const v=$('#characterMotion');v.removeAttribute('src');v.hidden=true;story.hidden=true;picker.hidden=false;});
+$('#journeyBack')?.addEventListener('click',()=>{selectedCharacter=null;const v=$('#characterMotion');v.removeAttribute('src');v.hidden=true;story.hidden=true;picker.hidden=false;});
+$('#characterReplay')?.addEventListener('click',()=>{selectedCharacter=null;const v=$('#characterMotion');v.removeAttribute('src');v.hidden=true;story.hidden=true;picker.hidden=false;});
 const characterVideoLinks={
 mary:{en:'https://youtu.be/SkkccknHURs',mr:'https://youtu.be/EtOH-enAySI',hi:'https://youtu.be/IKfDPJstu0Q'},
 joseph:{en:'https://youtu.be/UodtcRLjCzg',mr:'https://youtu.be/kFRnIuc36QM',hi:'https://youtu.be/uepCDZoCdpw'},
@@ -175,10 +175,13 @@ $('#characterListen')?.addEventListener('click',()=>{
  player.src=`https://www.youtube.com/embed/${videoId}?autoplay=1&playsinline=1&controls=1&rel=0&iv_load_policy=3`;
  player.hidden=false;
 });
-document.addEventListener('nativity:targetfound',showCharacterPicker);
+document.addEventListener('nativity:targetfound',()=>{
+ // Do not replace an open character story when tracking reacquires the image.
+ if(!selectedCharacter)showCharacterPicker();
+});
 document.addEventListener('nativity:targetlost',()=>{
- // Manual story selection remains available even when image tracking loses the target.
- const v=$('#characterMotion');if(v){v.removeAttribute('src');v.hidden=true;}
+ // Keep the selected story and its YouTube player alive if tracking briefly drops
+ // while the visitor taps the story panel or moves the phone.
  if('speechSynthesis'in window)speechSynthesis.cancel();
 });
 
