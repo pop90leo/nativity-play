@@ -172,7 +172,7 @@ $('#characterListen')?.addEventListener('click',()=>{
  const videoId=videoUrl.match(/(?:youtu\.be\/|youtube\.com\/watch\?v=)([A-Za-z0-9_-]{11})/)?.[1];
  if(!videoId)return;
  const player=$('#characterMotion');
- player.src=`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&playsinline=1&rel=0`;
+ player.src=`https://www.youtube.com/embed/${videoId}?autoplay=1&playsinline=1&controls=1&rel=0&iv_load_policy=3`;
  player.hidden=false;
 });
 document.addEventListener('nativity:targetfound',showCharacterPicker);
