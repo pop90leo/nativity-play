@@ -61,6 +61,11 @@
 .camera-frame.camera-immersive .camera-close,
 .camera-frame:fullscreen .camera-close{top:max(14px,env(safe-area-inset-top))!important;right:max(14px,env(safe-area-inset-right))!important;z-index:10002!important}
 /* Portrait camera is the intended layout for the two-figure Nativity display. */
+/* Defensive override: never show the legacy landscape instruction on the immersive camera. */
+@media(orientation:portrait){
+ #cameraFrame.camera-immersive::after,
+ #cameraFrame:fullscreen::after{content:none!important;display:none!important;visibility:hidden!important}
+}
 
 /* Hard-lock the AR viewport to the entire visible screen while the camera is active. */
 html,body{min-height:100%}
