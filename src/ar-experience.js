@@ -72,6 +72,12 @@ export async function startNativityAR(container, statusElement) {
     container,
     imageTargetSrc: '/nativity-play/targets.mind',
     maxTrack: 1,
+    // Shorten the initial confirmation window and recover quickly from brief
+    // tracking gaps while keeping a small amount of smoothing for stability.
+    warmupTolerance: 2,
+    missTolerance: 3,
+    filterMinCF: 0.001,
+    filterBeta: 1000,
     uiLoading: 'no',
     uiScanning: 'no',
     uiError: 'no'
