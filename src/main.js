@@ -28,8 +28,8 @@ app.innerHTML=`
 <div class="journey-picker" id="journeyPicker" hidden><p class="journey-kicker">CHOOSE YOUR STORY</p><h3>Who would you like to meet?</h3><div class="character-options">
 <button class="character-choice" data-character="mary"><img src="/nativity-play/characters/mary_baby_manger.webp" alt="Mary"><span>Mary</span></button>
 <button class="character-choice" data-character="joseph"><img src="/nativity-play/characters/joseph.webp" alt="Joseph"><span class="character-label">Joseph</span></button>
-<button class="character-choice" data-character="shepherd"><span class="character-symbol" aria-hidden="true">🐑</span><span class="character-label">Shepherds</span></button>
-<button class="character-choice" data-character="magi"><span class="character-symbol" aria-hidden="true">✦</span><span class="character-label">Three Wise Men</span></button>
+<button class="character-choice" data-character="shepherd"><img src="/nativity-play/characters/shepherd.webp" alt="Shepherd with sheep"><span class="character-label">Shepherds</span></button>
+<button class="character-choice" data-character="magi"><img src="/nativity-play/characters/magi.webp" alt="Three Wise Men"><span class="character-label">Three Wise Men</span></button>
 </div></div>
 <div class="character-story" id="characterStory" hidden><button class="journey-back" id="journeyBack">← All characters</button><p class="journey-kicker" id="characterRole"></p><h3 id="characterTitle"></h3><p class="character-scripture" id="characterScripture"></p><video id="characterMotion" class="character-motion" playsinline muted autoplay controls hidden></video><p id="characterEnglish"></p><p class="character-marathi" id="characterMarathi" lang="mr"></p><div class="character-actions"><button class="primary" id="characterListen">Hear this story</button><button class="quiet" id="characterReplay">Choose another</button></div></div>
 </div></div><p class="ar-disclaimer">The fixed Mary and Joseph display is the AR target. Keep the complete stable well lit and steady in the camera view.</p></section>
