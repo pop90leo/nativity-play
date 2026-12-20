@@ -31,7 +31,7 @@ app.innerHTML=`
 <button class="character-choice" data-character="shepherd"><img src="/nativity-play/characters/shepherd.webp" alt="Shepherd with sheep"><span class="character-label">Shepherds</span></button>
 <button class="character-choice" data-character="magi"><img src="/nativity-play/characters/magi.webp" alt="Three Wise Men"><span class="character-label">Three Wise Men</span></button>
 </div></div>
-<div class="character-story" id="characterStory" hidden><button class="journey-back" id="journeyBack">← All characters</button><p class="journey-kicker" id="characterRole"></p><h3 id="characterTitle"></h3><p class="character-scripture" id="characterScripture"></p><video id="characterMotion" class="character-motion" playsinline muted autoplay controls hidden></video><p id="characterEnglish"></p><p class="character-marathi" id="characterMarathi" lang="mr"></p><div class="character-actions"><button class="primary" id="characterListen">Hear this story</button><button class="quiet" id="characterReplay">Choose another</button></div></div>
+<div class="character-story" id="characterStory" hidden><button class="journey-back" id="journeyBack">← All characters</button><p class="journey-kicker" id="characterRole"></p><h3 id="characterTitle"></h3><p class="character-scripture" id="characterScripture"></p><iframe id="characterMotion" class="character-motion" title="Nativity character story video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" hidden></iframe><p id="characterEnglish"></p><p class="character-marathi" id="characterMarathi" lang="mr"></p><div class="character-actions"><button class="primary" id="characterListen">Hear this story</button><button class="quiet" id="characterReplay">Choose another</button></div></div>
 </div></div><p class="ar-disclaimer">The fixed Mary and Joseph display is the AR target. Keep the complete stable well lit and steady in the camera view.</p></section>
 <section class="closing"><p class="eyebrow">LUKE 2:11</p><h2>“Today in the town of David<br><em>a Saviour has been born to you.”</em></h2><p>May the joy and peace of Christ be with every family of Ambroli Marathi Church.</p><span class="closing-star">✦</span></section>
 </main><footer><span>AMBROLI MARATHI CHURCH · CNI · MUMBAI</span><span>THE LIGHT HAS COME</span></footer>`;
@@ -152,10 +152,10 @@ magi:{name:'The Three Wise Men',role:'VISITORS FROM THE EAST',ref:'Matthew 2:1�
 const journey=$('#characterJourney'),picker=$('#journeyPicker'),welcome=$('#journeyWelcome'),story=$('#characterStory');
 let greetingTimer=null,selectedCharacter=null;
 function showCharacterPicker(){if(!journey)return;journey.hidden=false;welcome.hidden=true;picker.hidden=false;story.hidden=true;clearTimeout(greetingTimer);}
-function openCharacter(key){const c=characterStories[key];if(!c)return;selectedCharacter=key;welcome.hidden=true;picker.hidden=true;story.hidden=false;const localizedRoles={baby:{mr:'जगाचा तारणारा',hi:'जगत का उद्धारकर्ता'},mary:{mr:'येशूची माता',hi:'यीशु की माता'},joseph:{mr:'येशूचे पालनकर्ता',hi:'यीशु के संरक्षक'},shepherd:{mr:'सुवार्तेचा साक्षीदार',hi:'शुभ समाचार का साक्षी'},magi:{mr:'पूर्वेकडून आलेले पाहुणे',hi:'पूरब से आए अतिथि'}};const localizedNames={baby:{mr:'बाळ येशू',hi:'बालक यीशु'},mary:{mr:'मरिया',hi:'मरियम'},joseph:{mr:'योसेफ',hi:'यूसुफ'},shepherd:{mr:'मेंढपाळ',hi:'चरवाहे'},magi:{mr:'तीन ज्ञानी पुरुष',hi:'तीन ज्योतिषी'}};$('#characterRole').textContent=currentLanguage==='en'?c.role:localizedRoles[key][currentLanguage];$('#characterTitle').textContent=currentLanguage==='en'?c.name:localizedNames[key][currentLanguage];$('#characterScripture').textContent=c.ref;$('#characterEnglish').textContent=c[currentLanguage]||c.en;$('#characterEnglish').lang=currentLanguage;$('#characterMarathi').hidden=true;const selectedVideo=characterVideoLinks[key]?.[currentLanguage];$('#characterListen').disabled=!selectedVideo;$('#characterListen').textContent=selectedVideo?uiText[currentLanguage].watch:(currentLanguage==='mr'?'या पात्राचा व्हिडिओ उपलब्ध नाही':currentLanguage==='hi'?'इस पात्र का वीडियो उपलब्ध नहीं है':'Video not available for this character yet');const motion=$('#characterMotion');motion.pause();motion.removeAttribute('src');motion.hidden=true;}
+function openCharacter(key){const c=characterStories[key];if(!c)return;selectedCharacter=key;welcome.hidden=true;picker.hidden=true;story.hidden=false;const localizedRoles={baby:{mr:'जगाचा तारणारा',hi:'जगत का उद्धारकर्ता'},mary:{mr:'येशूची माता',hi:'यीशु की माता'},joseph:{mr:'येशूचे पालनकर्ता',hi:'यीशु के संरक्षक'},shepherd:{mr:'सुवार्तेचा साक्षीदार',hi:'शुभ समाचार का साक्षी'},magi:{mr:'पूर्वेकडून आलेले पाहुणे',hi:'पूरब से आए अतिथि'}};const localizedNames={baby:{mr:'बाळ येशू',hi:'बालक यीशु'},mary:{mr:'मरिया',hi:'मरियम'},joseph:{mr:'योसेफ',hi:'यूसुफ'},shepherd:{mr:'मेंढपाळ',hi:'चरवाहे'},magi:{mr:'तीन ज्ञानी पुरुष',hi:'तीन ज्योतिषी'}};$('#characterRole').textContent=currentLanguage==='en'?c.role:localizedRoles[key][currentLanguage];$('#characterTitle').textContent=currentLanguage==='en'?c.name:localizedNames[key][currentLanguage];$('#characterScripture').textContent=c.ref;$('#characterEnglish').textContent=c[currentLanguage]||c.en;$('#characterEnglish').lang=currentLanguage;$('#characterMarathi').hidden=true;const selectedVideo=characterVideoLinks[key]?.[currentLanguage];$('#characterListen').disabled=!selectedVideo;$('#characterListen').textContent=selectedVideo?uiText[currentLanguage].watch:(currentLanguage==='mr'?'या पात्राचा व्हिडिओ उपलब्ध नाही':currentLanguage==='hi'?'इस पात्र का वीडियो उपलब्ध नहीं है':'Video not available for this character yet');const motion=$('#characterMotion');motion.removeAttribute('src');motion.hidden=true;}
 document.querySelectorAll('.character-choice').forEach(b=>b.addEventListener('click',()=>openCharacter(b.dataset.character)));
-$('#journeyBack')?.addEventListener('click',()=>{const v=$('#characterMotion');v.pause();story.hidden=true;picker.hidden=false;});
-$('#characterReplay')?.addEventListener('click',()=>{const v=$('#characterMotion');v.pause();story.hidden=true;picker.hidden=false;});
+$('#journeyBack')?.addEventListener('click',()=>{const v=$('#characterMotion');v.removeAttribute('src');v.hidden=true;story.hidden=true;picker.hidden=false;});
+$('#characterReplay')?.addEventListener('click',()=>{const v=$('#characterMotion');v.removeAttribute('src');v.hidden=true;story.hidden=true;picker.hidden=false;});
 const characterVideoLinks={
 mary:{en:'https://youtu.be/SkkccknHURs',mr:'https://youtu.be/EtOH-enAySI',hi:'https://youtu.be/IKfDPJstu0Q'},
 joseph:{en:'https://youtu.be/UodtcRLjCzg',mr:'https://youtu.be/kFRnIuc36QM',hi:'https://youtu.be/uepCDZoCdpw'},
@@ -166,14 +166,19 @@ $('#characterListen')?.addEventListener('click',()=>{
  const videoUrl=characterVideoLinks[selectedCharacter]?.[currentLanguage];
  if(!characterStories[selectedCharacter])return;
  if(!videoUrl){$('#cameraStatus').textContent=currentLanguage==='mr'?'या पात्रासाठी स्वतंत्र व्हिडिओ उपलब्ध नाही.':'इस पात्र के लिए अलग वीडियो उपलब्ध नहीं है।';return;}
- // Navigate directly from the user's tap. This avoids popup blockers on iPhone
- // and lets iOS hand the YouTube URL to the YouTube app when available.
- window.location.href=videoUrl;
+ // Play the selected YouTube story inside the camera experience.
+ // The iframe is created only after a direct user tap, so mobile browsers
+ // permit playback controls without navigating away from the AR camera.
+ const videoId=videoUrl.match(/(?:youtu\.be\/|youtube\.com\/watch\?v=)([A-Za-z0-9_-]{11})/)?.[1];
+ if(!videoId)return;
+ const player=$('#characterMotion');
+ player.src=`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&playsinline=1&rel=0`;
+ player.hidden=false;
 });
 document.addEventListener('nativity:targetfound',showCharacterPicker);
 document.addEventListener('nativity:targetlost',()=>{
  // Manual story selection remains available even when image tracking loses the target.
- const v=$('#characterMotion');if(v)v.pause();
+ const v=$('#characterMotion');if(v){v.removeAttribute('src');v.hidden=true;}
  if('speechSynthesis'in window)speechSynthesis.cancel();
 });
 
